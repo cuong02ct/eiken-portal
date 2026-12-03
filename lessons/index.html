@@ -31,6 +31,9 @@
   .lc-stars { color: #f39c12; font-size: 18px; margin-top: 4px; }
   .parent-link { display: block; text-align: center; margin-top: 26px; color: #7f8c8d; font-size: 14px; }
   .portal-link { display: inline-block; background: #fff; border: 2px solid #ffd166; border-radius: 999px; padding: 6px 16px; color: #b97e0c; font-size: 14px; font-weight: bold; text-decoration: none; margin-bottom: 10px; }
+  .home-top { display: flex; justify-content: flex-end; margin-bottom: 4px; }
+  .runner-top { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .runner-portal { border-color: #a5d8ff; color: #1971c2; margin: 4px 0 10px; }
   #lesson-title { font-size: 24px; font-weight: bold; color: #e67e22; margin: 6px 0 10px; }
   .part-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; background: #fff; border-radius: 14px; padding: 10px 14px; border: 3px solid #ffe1a8; }
   .part-name { font-size: 20px; font-weight: bold; }
@@ -127,16 +130,19 @@
 <body>
 <div class="wrap">
   <div id="home">
+    <div class="home-top"><a class="portal-link runner-portal" href="../index.html">← ポータルへ</a></div>
     <h1>🌈 <ruby>毎日<rt>まいにち</rt></ruby><ruby>英語<rt>えいご</rt></ruby>レッスン</h1>
     <div class="stage-badge">ステージ0（70）・1 英検5級（40）・2 英検4級（100）・3 英検3級（115）・4 英検準2級（152）・5 英検準2級プラス（15）・6 英検2級（267）・7 英検準1級（62）・8 英検1級（223）— 全部で 1,044 レッスン</div>
     <div id="stage-tabs"></div>
     <div id="home-progress"></div>
     <div id="lesson-list"></div>
-    <a class="portal-link" href="../index.html">← ポータルへ</a>
     <a class="parent-link" href="parent.html">おうちの人用ページ（ベトナム語）はこちら</a>
   </div>
   <div id="runner" style="display:none">
-    <button id="back-home-btn" class="back-btn" type="button">← ホームに戻る</button>
+    <div class="runner-top">
+      <button id="back-home-btn" class="back-btn" type="button">← ホームに戻る</button>
+      <a class="portal-link runner-portal" href="../index.html">← ポータルへ</a>
+    </div>
     <div id="lesson-title"></div>
     <div id="part-body"></div>
   </div>
