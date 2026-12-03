@@ -71,7 +71,7 @@ function renderHome() {
     const doneN = stageLessons(m.stage).filter(L => isDone(prog, L)).length;
     const b = document.createElement('button');
     b.className = 'stage-tab' + (m.stage === homeStage ? ' active' : '');
-    b.innerHTML = m.nameJp + '<span class="st-sub">' + m.sub + '</span>' +
+    b.innerHTML = m.sub + '<span class="st-sub">' + m.nameJp + '</span>' +
       '<span class="st-prog">' + doneN + ' / ' + stageLessons(m.stage).length + ' クリア</span>';
     b.addEventListener('click', () => { homeStage = m.stage; renderHome(); });
     tabs.appendChild(b);
@@ -79,7 +79,7 @@ function renderHome() {
   const meta = window.STAGE_META[homeStage];
   const sLessons = stageLessons(homeStage);
   const doneCount = sLessons.filter(L => isDone(prog, L)).length;
-  $('#home-progress').textContent = meta.nameJp + '（' + meta.sub + '）： クリアした レッスン ' + doneCount + ' / ' + sLessons.length +
+  $('#home-progress').textContent = meta.sub + '（' + meta.nameJp + '）： クリアした レッスン ' + doneCount + ' / ' + sLessons.length +
     '　｜　全部で ' + window.LESSONS.filter(L => isDone(prog, L)).length + ' / ' + window.LESSONS.length;
   // week groups
   const list = $('#lesson-list'); list.innerHTML = '';
