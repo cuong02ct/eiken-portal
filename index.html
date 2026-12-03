@@ -1,0 +1,113 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>えいごポータル</title>
+<style>
+*{box-sizing:border-box} body{margin:0;font-family:"Hiragino Maru Gothic ProN","Noto Sans JP",sans-serif;background:#fff7e6;color:#333}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 24px 40px}
+header{display:flex;align-items:center;justify-content:space-between}
+.logo{font-size:34px;font-weight:900} .logo span{color:#f08c00}
+.parent{background:#fff;border:2px solid #e3e8ef;border-radius:999px;padding:8px 16px;font-size:14px;color:#2d6a4f;text-decoration:none;font-weight:700}
+.hello{margin:26px 0 6px;font-size:26px;font-weight:800}
+.sub{color:#868e96;font-size:16px;margin-bottom:8px}
+.chips{display:flex;gap:10px;margin:14px 0 26px;flex-wrap:wrap}
+.chip{background:#fff;border:2px solid #ffe1a8;border-radius:999px;padding:7px 14px;font-size:14px;font-weight:700}
+.chip b{color:#f08c00}
+.doors{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+@media (min-width:601px) and (max-width:1024px){
+.door{padding:24px 22px 22px;min-height:300px}
+.door h2{font-size:27px}
+.logo{font-size:30px}
+}
+@media (max-width:600px){
+.wrap{padding:18px 14px 30px}
+.logo{font-size:25px}
+.parent{font-size:12px;padding:7px 12px}
+.hello{font-size:21px;margin-top:18px}
+.sub{font-size:14px}
+.doors{grid-template-columns:1fr;gap:16px}
+.door{padding:22px 20px 20px;min-height:0}
+.door .icon{font-size:44px}
+.door h2{font-size:25px}
+.door p{font-size:15px}
+.btn{min-height:52px;padding:14px}
+.grow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g{min-height:54px;justify-content:center;padding:9px 12px}
+.g a{display:block;padding:2px 0}
+.grades{padding:13px 14px}
+}
+.door{border-radius:26px;padding:30px 30px 26px;min-height:340px;display:flex;flex-direction:column;box-shadow:0 6px 0 rgba(0,0,0,.08)}
+.door.lesson{background:linear-gradient(160deg,#fff3bf,#ffe8cc);border:4px solid #ffd166}
+.door.exam{background:linear-gradient(160deg,#dbeafe,#e7f5ff);border:4px solid #74c0fc}
+.door .icon{font-size:58px}
+.door h2{font-size:31px;margin:10px 0 4px}
+.door .en{font-size:14px;letter-spacing:.14em;font-weight:800;color:#868e96;text-transform:uppercase}
+.door p{font-size:16.5px;line-height:1.65;color:#495057;flex:1}
+.door .meta{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 18px}
+.tag{background:rgba(255,255,255,.75);border-radius:8px;padding:4px 10px;font-size:13.5px;font-weight:700}
+.btn{border:none;border-radius:16px;font-size:21px;font-weight:900;padding:15px;cursor:pointer;color:#fff;text-align:center;text-decoration:none;display:block}
+.btn.lesson{background:#ff922b;box-shadow:0 4px 0 #d9730d}
+.btn.exam{background:#4dabf7;box-shadow:0 4px 0 #2f7fc4}
+.grades{margin-top:30px;background:#fff;border:2px solid #f1e8d2;border-radius:18px;padding:16px 20px}
+.grades h3{margin:0 0 10px;font-size:16px;color:#868e96}
+.grow{display:flex;gap:8px;flex-wrap:wrap}
+.g{border:2.5px solid #ffd166;border-radius:12px;padding:8px 14px;font-weight:800;background:#fffdf5;display:flex;flex-direction:column;gap:2px}
+.g a{color:inherit;text-decoration:none}
+.g a:hover{text-decoration:underline}
+.g small{display:block;color:#adb5bd;font-weight:600;font-size:11.5px}
+.g .g-exam{font-size:12px;font-weight:700;color:#1971c2}
+.g .g-exam.off{color:#adb5bd}
+</style></head><body><div class="wrap">
+<header><div class="logo">🌈 <ruby>英語<rt>えいご</rt></ruby><span>ポータル</span></div><a class="parent" href="lessons/parent.html">おうちの人用ページ →</a></header>
+<div class="hello"><ruby>今日<rt>きょう</rt></ruby>は どっちに する？</div>
+<div class="sub"><ruby>毎日<rt>まいにち</rt></ruby>のレッスンで<ruby>力<rt>ちから</rt></ruby>をつけて、<ruby>本番<rt>ほんばん</rt></ruby>の<ruby>問題<rt>もんだい</rt></ruby>で<ruby>確<rt>たし</rt></ruby>かめよう。</div>
+<div class="chips"><div class="chip">レッスン <b id="chipLessons">0 / 1,044</b> クリア</div><div class="chip"><ruby>試験<rt>しけん</rt></ruby> <b id="chipExams">0回</b> <ruby>受験<rt>じゅけん</rt></ruby></div><div class="chip">⭐ <ruby>星<rt>ほし</rt></ruby> <b id="chipStars">0</b> 個</div></div>
+<div class="doors">
+  <div class="door lesson"><div class="icon">📚</div><div class="en">Daily Lessons</div><h2><ruby>毎日<rt>まいにち</rt></ruby>レッスン</h2>
+    <p>1日 25分の 5パートレッスン。<ruby>単語<rt>たんご</rt></ruby>・リスニング・リーディング・ライティングを ステージごとに 少しずつ。</p>
+    <div class="meta"><span class="tag">ステージ0〜1級</span><span class="tag">1,044 レッスン</span><span class="tag">9,506 <ruby>単語<rt>たんご</rt></ruby></span></div>
+    <a class="btn lesson" href="lessons/index.html">レッスンを <ruby>始<rt>はじ</rt></ruby>める ▶</a></div>
+  <div class="door exam"><div class="icon">📝</div><div class="en">Past Exams</div><h2><ruby>本番<rt>ほんばん</rt></ruby>・<ruby>過去問<rt>かこもん</rt></ruby></h2>
+    <p><ruby>本物<rt>ほんもの</rt></ruby>の<ruby>試験問題<rt>しけんもんだい</rt></ruby>で<ruby>実力<rt>じつりょく</rt></ruby>チェック。タイマー<ruby>付<rt>つ</rt></ruby>き・<ruby>自動採点<rt>じどうさいてん</rt></ruby>、<ruby>詳<rt>くわ</rt></ruby>しい<ruby>解答付<rt>かいとうつ</rt></ruby>き。</p>
+    <div class="meta"><span class="tag">5級〜1級（7級）</span><span class="tag">91 セット</span><span class="tag">公式＋cloudsemi</span></div>
+    <a class="btn exam" href="exam/index.html"><ruby>試験<rt>しけん</rt></ruby>を <ruby>受<rt>う</rt></ruby>ける ▶</a></div>
+</div>
+<div class="grades"><h3><ruby>級<rt>きゅう</rt></ruby>から <ruby>探<rt>さが</rt></ruby>す</h3><div class="grow">
+  <div class="g"><a href="lessons/index.html">ステージ0<small><ruby>基礎<rt>きそ</rt></ruby>・フォニックス</small></a></div>
+  <div class="g"><a href="lessons/index.html">5級<small>レッスン40</small></a><a class="g-exam" href="exam/index.html">試験3 →</a></div>
+  <div class="g"><a href="lessons/index.html">4級<small>レッスン100</small></a><a class="g-exam" href="exam/index.html">試験17 →</a></div>
+  <div class="g"><a href="lessons/index.html">3級<small>レッスン115</small></a><a class="g-exam" href="exam/index.html">試験17 →</a></div>
+  <div class="g"><a href="lessons/index.html">準2級<small>レッスン152</small></a><a class="g-exam" href="exam/index.html">試験17 →</a></div>
+  <div class="g"><a href="lessons/index.html">準2級プラス<small>レッスン15</small></a><span class="g-exam off">試験サンプルのみ</span></div>
+  <div class="g"><a href="lessons/index.html">2級<small>レッスン267</small></a><a class="g-exam" href="exam/index.html">試験17 →</a></div>
+  <div class="g"><a href="lessons/index.html">準1級<small>レッスン62</small></a><a class="g-exam" href="exam/index.html">試験17 →</a></div>
+  <div class="g"><a href="lessons/index.html">1級<small>レッスン223</small></a><a class="g-exam" href="exam/index.html">試験3 →</a></div>
+</div></div>
+</div>
+<script>
+(function(){
+  function fmt(n){return n.toLocaleString('en-US');}
+  var done=0, stars=0, exams=0;
+  try{
+    var raw=localStorage.getItem('eikenKidsProgress.v1');
+    if(raw){
+      var p=JSON.parse(raw), ls=(p&&p.lessons)||{};
+      Object.keys(ls).forEach(function(k){
+        var r=ls[k]||{};
+        if(r.done)done++;
+        stars+=(typeof r.stars==='number'?r.stars:0);
+      });
+    }
+  }catch(e){}
+  try{
+    var eraw=localStorage.getItem('eikenExamHistory.v1');
+    if(eraw){
+      var arr=JSON.parse(eraw);
+      if(Array.isArray(arr))exams=arr.length;
+    }
+  }catch(e){}
+  document.getElementById('chipLessons').textContent=fmt(done)+' / '+fmt(1044);
+  document.getElementById('chipExams').textContent=fmt(exams)+'回';
+  document.getElementById('chipStars').textContent=fmt(stars);
+})();
+</script>
+</body></html>
