@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>毎日英語レッスン — ステージ0〜8（英検 全級対応）</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif; background: #fff7e6; color: #333; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 16px 14px 60px; }
+  h1 { text-align: center; color: #e67e22; font-size: 30px; margin: 10px 0 2px; }
+  .stage-badge { text-align: center; font-size: 16px; color: #888; margin-bottom: 6px; }
+  #stage-tabs { display: flex; gap: 10px; margin: 12px 0 4px; flex-wrap: wrap; }
+  .stage-tab { flex: 1 1 30%; background: #fff; border: 3px solid #ffe1a8; border-radius: 16px; padding: 10px 6px; font-size: 19px; font-weight: bold; color: #555; cursor: pointer; display: flex; flex-direction: column; gap: 2px; align-items: center; }
+  .write-area { width: 100%; min-height: 150px; font-size: 17px; line-height: 1.6; padding: 12px 14px; border-radius: 12px; border: 2px solid #ced4da; font-family: inherit; background: #fff; }
+  .preserve { white-space: pre-wrap; }
+  .word-count { color: #888; font-size: 14px; margin: 6px 0 2px; text-align: right; }
+  .model-btn { background: #2d6a4f; color: #fff; border: none; border-radius: 999px; font-size: 17px; padding: 10px 22px; cursor: pointer; margin: 10px 0; box-shadow: 0 3px 0 #1e4634; }
+  .stage-tab.active { border-color: #ff922b; background: #fff4e0; color: #d9730d; box-shadow: 0 3px 0 #f0c75e; }
+  .stage-tab.locked { opacity: .55; cursor: default; }
+  .stage-tab .st-sub { font-size: 12px; font-weight: normal; color: #999; }
+  .stage-tab .st-prog { font-size: 12px; font-weight: normal; color: #27ae60; }
+  .week-head { font-size: 18px; font-weight: bold; color: #2d6a4f; margin: 22px 0 4px; border-bottom: 3px dotted #b2d8b2; padding-bottom: 4px; }
+  #home-progress { text-align: center; font-size: 18px; font-weight: bold; color: #27ae60; margin: 10px 0 16px; }
+  .lesson-card { background: #fff; border: 4px solid #ffd166; border-radius: 20px; padding: 16px 18px; margin: 12px 0; cursor: pointer; box-shadow: 0 3px 0 #f0c75e; }
+  .lesson-card.done { border-color: #7ed957; box-shadow: 0 3px 0 #58b737; }
+  .lesson-card.locked { opacity: .55; cursor: default; border-color: #ddd; box-shadow: none; }
+  .lc-day { color: #e67e22; font-weight: bold; font-size: 14px; }
+  .lc-title { font-size: 24px; font-weight: bold; margin: 2px 0; }
+  .lc-sub { color: #777; font-size: 15px; }
+  .lc-stars { color: #f39c12; font-size: 18px; margin-top: 4px; }
+  .parent-link { display: block; text-align: center; margin-top: 26px; color: #7f8c8d; font-size: 14px; }
+  .portal-link { display: inline-block; background: #fff; border: 2px solid #ffd166; border-radius: 999px; padding: 6px 16px; color: #b97e0c; font-size: 14px; font-weight: bold; text-decoration: none; margin-bottom: 10px; }
+  #lesson-title { font-size: 24px; font-weight: bold; color: #e67e22; margin: 6px 0 10px; }
+  .part-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; background: #fff; border-radius: 14px; padding: 10px 14px; border: 3px solid #ffe1a8; }
+  .part-name { font-size: 20px; font-weight: bold; }
+  .part-dots { display: flex; gap: 6px; }
+  .dot { width: 16px; height: 16px; border-radius: 50%; background: #e5e0d5; display: inline-block; }
+  .dot.on { background: #7ed957; } .dot.now { outline: 3px solid #ffd166; }
+  .timer { margin-left: auto; color: #888; font-size: 14px; }
+  .sec-title { font-size: 20px; font-weight: bold; margin: 22px 0 10px; color: #2d6a4f; }
+  .lead { font-size: 17px; }
+  .play-btn { background: #4dabf7; color: #fff; border: none; border-radius: 999px; font-size: 18px; padding: 10px 22px; cursor: pointer; margin: 6px 0; box-shadow: 0 3px 0 #2f7fc4; }
+  .big-btn { display: block; width: 100%; background: #ff922b; color: #fff; border: none; border-radius: 16px; font-size: 22px; font-weight: bold; padding: 14px; cursor: pointer; margin-top: 26px; box-shadow: 0 4px 0 #d9730d; }
+  .mcq { display: flex; flex-direction: column; gap: 10px; margin: 10px 0; }
+  .opt-btn { background: #fff; border: 3px solid #ced4da; border-radius: 16px; padding: 12px 16px; font-size: 19px; cursor: pointer; display: flex; align-items: center; gap: 14px; text-align: left; }
+  .opt-btn img { width: 84px; height: 84px; object-fit: cover; border-radius: 10px; }
+  .opt-btn.correct { border-color: #51cf66; background: #ebfbee; }
+  .opt-btn.wrong { border-color: #ff6b6b; background: #fff5f5; }
+  .q-block { background: #fff; border-radius: 16px; padding: 12px 14px; margin: 12px 0; border: 2px solid #f1e8d2; }
+  .q-text { font-size: 19px; font-weight: bold; margin: 8px 0; }
+  .word-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .word-card { background: #fff; border: 3px solid #ffd166; border-radius: 16px; padding: 8px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .word-card img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; }
+  .w-word { font-size: 22px; font-weight: bold; }
+  .w-ex { font-size: 13px; color: #777; text-align: center; }
+  .w-play { font-size: 18px; }
+  .phonics { display: flex; gap: 8px; flex-wrap: wrap; }
+  .letter { background: #fff; border: 3px solid #b2d8b2; border-radius: 14px; padding: 8px 12px; text-align: center; min-width: 86px; }
+  .letter-big { font-size: 34px; font-weight: bold; color: #2d6a4f; }
+  .letter-ex { font-size: 14px; color: #777; }
+  .source-label { font-size: 12px; color: #999; margin: 4px 0; }
+  .source-label.sub { margin-top: 2px; }
+  .exam-img { width: 100%; max-width: 560px; border-radius: 12px; border: 2px solid #eee; background: #fff; }
+  .exam-audio { width: 100%; margin: 10px 0; }
+  .pattern-banner { background: #fff3bf; border: 3px dashed #fab005; border-radius: 14px; font-size: 24px; font-weight: bold; text-align: center; padding: 14px; }
+  .reading-text { background: #fff; border-radius: 14px; padding: 16px; font-size: 21px; line-height: 1.7; border: 2px solid #f1e8d2; }
+  .ordering .placed { min-height: 54px; background: #fff; border: 3px solid #b2d8b2; border-radius: 12px; padding: 8px; display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .placed.complete { background: #ebfbee; }
+  .placed-tok { background: #d3f9d8; border-radius: 8px; padding: 6px 12px; font-size: 20px; font-weight: bold; }
+  .ordering .bank { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tok-btn { background: #fff; border: 3px solid #ffd166; border-radius: 12px; font-size: 20px; padding: 8px 16px; cursor: pointer; }
+  .tok-btn.used { opacity: .3; }
+  .tok-btn.shake { border-color: #ff6b6b; }
+  .dialogue { background: #fff; border-radius: 14px; padding: 14px 16px; border: 2px solid #f1e8d2; }
+  .dline { font-size: 20px; margin: 8px 0; }
+  .dwho { background: #ffe8cc; border-radius: 8px; padding: 2px 8px; font-size: 14px; font-weight: bold; margin-right: 6px; }
+  .self-check { display: flex; gap: 12px; margin: 12px 0; }
+  .self-btn { flex: 1; font-size: 20px; padding: 14px; border-radius: 14px; border: 3px solid #ced4da; background: #fff; cursor: pointer; }
+  .self-btn.picked { border-color: #51cf66; background: #ebfbee; }
+  .fc-img { width: 150px; height: 150px; object-fit: cover; border-radius: 12px; }
+  .finish { text-align: center; background: #fff; border-radius: 20px; padding: 26px 18px; border: 4px solid #7ed957; }
+  .finish-title { font-size: 28px; font-weight: bold; color: #2d6a4f; }
+  .nav-row { display: flex; gap: 12px; align-items: stretch; margin-top: 26px; }
+  .nav-row .big-btn { margin-top: 0; flex: 1; }
+  .part-back-btn { background: #fff; color: #868e96; border: 3px solid #ced4da; border-radius: 16px; font-size: 19px; font-weight: bold; padding: 14px 20px; cursor: pointer; box-shadow: 0 4px 0 #ced4da; white-space: nowrap; }
+  .part-back-btn:active { transform: translateY(2px); box-shadow: none; }
+  .back-btn { background: #fff; color: #d9730d; border: 3px solid #ffd166; border-radius: 999px; font-size: 17px; font-weight: bold; padding: 8px 18px; cursor: pointer; margin: 4px 0 10px; box-shadow: 0 2px 0 #f0c75e; }
+  .back-btn:active { transform: translateY(2px); box-shadow: none; }
+  .finish-stars { font-size: 40px; color: #f39c12; margin: 8px 0; }
+  .finish-row { font-size: 18px; margin: 4px 0; }
+  @media (max-width: 560px) { .word-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 601px) and (max-width: 1024px) {
+    .wrap { padding: 18px 20px 60px; }
+    .stage-tab { flex: 1 1 22%; }
+  }
+  @media (max-width: 600px) {
+    .wrap { padding: 12px 10px 48px; }
+    h1 { font-size: 25px; }
+    .stage-badge { font-size: 13.5px; }
+    .stage-tab { flex: 1 1 44%; font-size: 17px; padding: 9px 4px; }
+    .lc-title { font-size: 20px; }
+    .lesson-card { padding: 13px 14px; }
+    #lesson-title { font-size: 20px; }
+    .part-name { font-size: 17px; }
+    .part-head { gap: 8px; padding: 8px 10px; }
+    .timer { margin-left: 0; }
+    .nav-row { gap: 8px; }
+    .nav-row .big-btn { font-size: 18px; padding: 12px 8px; }
+    .part-back-btn { font-size: 16px; padding: 12px 13px; }
+    .big-btn { font-size: 19px; padding: 13px 10px; }
+    .opt-btn { font-size: 17px; padding: 11px 12px; gap: 10px; }
+    .opt-btn img { width: 64px; height: 64px; }
+    .q-text { font-size: 17px; }
+    .reading-text { font-size: 18px; padding: 13px; }
+    .pattern-banner { font-size: 20px; padding: 11px; }
+    .dline { font-size: 17.5px; }
+    .w-word { font-size: 19px; }
+    .letter { min-width: 72px; }
+    .letter-big { font-size: 28px; }
+    .fc-img { width: 120px; height: 120px; }
+    .finish-title { font-size: 23px; }
+    .self-btn { font-size: 17px; padding: 12px 8px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="home">
+    <h1>🌈 <ruby>毎日<rt>まいにち</rt></ruby><ruby>英語<rt>えいご</rt></ruby>レッスン</h1>
+    <div class="stage-badge">ステージ0（70）・1 英検5級（40）・2 英検4級（100）・3 英検3級（115）・4 英検準2級（152）・5 英検準2級プラス（15）・6 英検2級（267）・7 英検準1級（62）・8 英検1級（223）— 全部で 1,044 レッスン</div>
+    <div id="stage-tabs"></div>
+    <div id="home-progress"></div>
+    <div id="lesson-list"></div>
+    <a class="portal-link" href="../index.html">← ポータルへ</a>
+    <a class="parent-link" href="parent.html">おうちの人用ページ（ベトナム語）はこちら</a>
+  </div>
+  <div id="runner" style="display:none">
+    <button id="back-home-btn" class="back-btn" type="button">← ホームに戻る</button>
+    <div id="lesson-title"></div>
+    <div id="part-body"></div>
+  </div>
+</div>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

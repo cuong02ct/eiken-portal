@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tổng kết cho phụ huynh — Eiken Kids Lessons</title>
+<style>
+  body { margin: 0; font-family: "Segoe UI", "Noto Sans JP", sans-serif; background: #f7f9fc; color: #222; }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 20px 16px 60px; }
+  h1 { font-size: 24px; color: #2d6a4f; }
+  h2 { font-size: 19px; color: #2d6a4f; margin-top: 28px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 16px 0; }
+  .card { background: #fff; border-radius: 14px; padding: 14px 16px; border: 1px solid #e3e8ef; }
+  .card .num { font-size: 30px; font-weight: bold; color: #e67e22; }
+  .card .lab { color: #666; font-size: 14px; }
+  table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 12px; overflow: hidden; }
+  th, td { padding: 9px 10px; border-bottom: 1px solid #eef1f4; text-align: left; font-size: 14px; vertical-align: top; }
+  th { background: #eef6f1; }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .chip { background: #fff3bf; border-radius: 999px; padding: 2px 9px; font-size: 12px; }
+  .note { background: #fff8e1; border: 1px solid #ffe08a; border-radius: 12px; padding: 12px 14px; font-size: 14px; margin: 16px 0; }
+  .empty { background: #fff; border-radius: 12px; padding: 20px; text-align: center; color: #666; }
+  a.back { color: #2d6a4f; }
+  button.clear { margin-top: 18px; background: #fff; border: 1px solid #d66; color: #c0392b; border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+  .stars { color: #f39c12; }
+  select { font-size: 15px; padding: 6px 10px; border-radius: 8px; border: 1px solid #ccd; margin: 8px 0 14px; }
+  .bar { height: 12px; background: #edf1f4; border-radius: 999px; overflow: hidden; margin-top: 8px; }
+  .bar > div { height: 100%; background: #51cf66; }
+  #table-area { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  #table-area table { min-width: 660px; }
+  @media (min-width: 601px) and (max-width: 1024px) {
+    .wrap { padding: 18px 20px 60px; }
+  }
+  @media (max-width: 600px) {
+    .wrap { padding: 14px 10px 48px; }
+    h1 { font-size: 19px; }
+    h2 { font-size: 16.5px; }
+    .cards { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 9px; }
+    .card .num { font-size: 24px; }
+    th, td { padding: 7px 8px; font-size: 13px; }
+    select { max-width: 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="index.html">← Quay lại trang bài học của trẻ</a>
+  <h1>📊 Tổng kết cho phụ huynh — Eiken Lessons (Stage 0 – 8 — 1.044 lesson, đủ 8 cấp Eiken)</h1>
+  <div id="summary" class="cards"></div>
+  <div id="stage-cards" class="cards"></div>
+  <h2>Chi tiết từng lesson</h2>
+  <label>Lọc theo stage:
+    <select id="stage-filter">
+      <option value="all">Tất cả các stage</option>
+      <option value="0">Stage 0 — Foundation (70 lesson)</option>
+      <option value="1">Stage 1 — Eiken 5級 (40 lesson)</option>
+      <option value="2">Stage 2 — Eiken 4級 (100 lesson)</option>
+      <option value="3">Stage 3 — Eiken 3級 (115 lesson)</option>
+      <option value="4">Stage 4 — Eiken 準2級 (152 lesson)</option>
+      <option value="5">Stage 5 — Eiken 準2級プラス (15 lesson)</option>
+      <option value="6">Stage 6 — Eiken 2級 (267 lesson)</option>
+      <option value="7">Stage 7 — Eiken 準1級 (62 lesson)</option>
+      <option value="8">Stage 8 — Eiken 1級 (223 lesson)</option>
+    </select>
+  </label>
+  <div id="table-area"></div>
+  <div class="note">
+    <b>Lưu ý về dữ liệu:</b> tiến độ học được lưu <b>chỉ trong trình duyệt này</b> (localStorage trên máy đang dùng) — không gửi lên máy chủ, không đồng bộ sang thiết bị khác.
+    Muốn xem đúng tiến độ, hãy mở trang này bằng cùng trình duyệt/máy mà trẻ đã học.<br>
+    <b>Cổng stage (stage gate):</b> khi học xong các lesson của một stage, mốc chính thức để lên stage tiếp theo là làm <b>nguyên 1 kỳ thi thật của cấp tương ứng trên trang luyện đề Eiken</b> (web 英検 過去問トレーニング riêng) đạt benchmark nội bộ: Stage 1 ≥ 80%/50 câu, Stage 2 ≥ 75%/65 câu, Stage 3 ≥ 70%/60 câu, Stage 4 ≥ 70%/59 câu, Stage 5 ≥ 70%/61 câu, Stage 6 ≥ 70%/61 câu, Stage 7 ≥ 70%/60 câu, Stage 8 ≥ 65%/62 câu — từ Stage 3 trở đi cộng thêm các bài Writing tự đối chiếu ○ theo bài mẫu chính thức. Điểm đỗ Eiken thật tính bằng CSE score, không suy trực tiếp từ % câu đúng — các benchmark % ở đây chỉ là mốc nội bộ của chương trình.<br>
+    <b>Stage 3–8 (đủ 8 cấp Eiken, không bỏ cấp nào):</b> Stage 3 (3級), Stage 4 （準2級） và Stage 5 （準2級プラス） dành cho học sinh cấp 2 — bỏ phonics, giữ hình minh hoạ sticker; Stage 6 (2級), Stage 7 （準1級） và Stage 8 (1級) là cấp độ học sinh cấp 3 / người lớn — dùng thẻ từ typographic trang nhã thay cho sticker. Phần Writing ở Stage 3–8 dùng <b>đề Writing thật + bài mẫu chính thức</b> của các kỳ thi trong kho, học sinh viết tự do rồi tự đối chiếu (không chấm tự động), luân phiên với luyện nói ở các lesson lẻ. Riêng Stage 5 （準2級プラス — cấp mới từ 2025): câu hỏi Listening là đề thật nhưng <b>âm thanh là giọng TTS đọc script thật</b> vì Eiken không phát hành audio theo từng câu cho cấp này (trong bài có ghi chú rõ).<br>
+    Nội dung bài học gồm: câu hỏi lấy từ đề thi Eiken thật (ghi rõ nguồn trong bài) và tài liệu luyện tập riêng của lesson (giọng TTS Kokoro, hình minh hoạ) — hai loại được ghi nhãn tách bạch.
+  </div>
+  <button class="clear" id="clear-btn">Xoá toàn bộ dữ liệu tiến độ</button>
+</div>
+<script src="data.js"></script>
+<script>
+'use strict';
+function loadProgress() {
+  let p;
+  try { p = JSON.parse(localStorage.getItem(window.PROGRESS_KEY)) || { lessons: {} }; }
+  catch (e) { p = { lessons: {} }; }
+  if (!p.lessons) p.lessons = {};
+  Object.keys(p.lessons).forEach(k => { // migrate legacy prototype keys
+    if (/^\d+$/.test(k)) { p.lessons['s0-' + k] = p.lessons[k]; delete p.lessons[k]; }
+  });
+  return p;
+}
+function fmtDate(iso) {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  return d.toLocaleDateString('vi-VN') + ' ' + d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+}
+function fmtMin(sec) { if (!sec && sec !== 0) return '—'; return Math.floor(sec / 60) + ' phút ' + (sec % 60) + ' giây'; }
+const STAGE_NAMES = { 0: 'Stage 0 — Foundation', 1: 'Stage 1 — Eiken 5級', 2: 'Stage 2 — Eiken 4級', 3: 'Stage 3 — Eiken 3級', 4: 'Stage 4 — Eiken 準2級', 5: 'Stage 5 — Eiken 準2級プラス', 6: 'Stage 6 — Eiken 2級', 7: 'Stage 7 — Eiken 準1級', 8: 'Stage 8 — Eiken 1級' };
+const PART_NAMES = { kid: ['Warm-up', 'Từ vựng', 'Listening', 'Reading', 'Speaking + Check'],
+                     s3: ['Warm-up', 'Từ vựng', 'Listening', 'Reading', 'Nói/Viết + Check'],
+                     adv: ['Warm-up', 'Từ vựng', 'Listening', 'Reading', 'Viết/Nói'] };
+function partNamesFor(stage) { return stage >= 6 ? PART_NAMES.adv : (stage >= 3 ? PART_NAMES.s3 : PART_NAMES.kid); }
+
+function render() {
+  const prog = loadProgress();
+  const done = window.LESSONS.filter(L => (prog.lessons[L.key] || {}).done);
+  const totalWords = new Set(); let totalStars = 0, totalSec = 0;
+  done.forEach(L => { const r = prog.lessons[L.key]; (r.wordsLearned || []).forEach(w => totalWords.add(w)); totalStars += r.stars || 0; totalSec += r.seconds || 0; });
+  document.getElementById('summary').innerHTML =
+    '<div class="card"><div class="num">' + done.length + ' / ' + window.LESSONS.length + '</div><div class="lab">Tổng lesson đã hoàn thành</div></div>' +
+    '<div class="card"><div class="num">' + totalWords.size + ' / ' + window.LESSONS.reduce((a, L) => a + L.words.length, 0) + '</div><div class="lab">Từ vựng đã học</div></div>' +
+    '<div class="card"><div class="num">' + totalStars + ' ★</div><div class="lab">Tổng số sao</div></div>' +
+    '<div class="card"><div class="num">' + fmtMin(totalSec) + '</div><div class="lab">Tổng thời gian học</div></div>';
+  document.getElementById('stage-cards').innerHTML = window.STAGE_META.map(m => {
+    const ls = window.LESSONS.filter(L => L.stage === m.stage);
+    const dn = ls.filter(L => (prog.lessons[L.key] || {}).done).length;
+    const pct = ls.length ? Math.round(dn / ls.length * 100) : 0;
+    return '<div class="card"><div class="num">' + dn + ' / ' + ls.length + '</div><div class="lab">' + STAGE_NAMES[m.stage] + '</div><div class="bar"><div style="width:' + pct + '%"></div></div></div>';
+  }).join('');
+  renderTable(prog);
+}
+
+function renderTable(prog) {
+  prog = prog || loadProgress();
+  const f = document.getElementById('stage-filter').value;
+  const area = document.getElementById('table-area');
+  const ls = window.LESSONS.filter(L => f === 'all' || L.stage === +f);
+  let html = '<table><tr><th>Lesson</th><th>Ngày học</th><th>Sao</th><th>Điểm từng phần (đúng/tổng)</th><th>Fun check</th><th>Thời gian</th><th>Từ đã học</th></tr>';
+  ls.forEach(L => {
+    const r = prog.lessons[L.key];
+    const title = '<b>' + STAGE_NAMES[L.stage].split(' — ')[0] + ' · Lesson ' + L.num + '</b> — ' + L.topicEn;
+    if (!r || !r.done) {
+      html += '<tr><td>' + title + '</td><td colspan="6" style="color:#999">Chưa học</td></tr>';
+      return;
+    }
+    const ps = partNamesFor(L.stage).map((n, i) => { const s = (r.partScores || {})['p' + (i + 1)] || { c: 0, t: 0 }; return n + ': ' + s.c + '/' + s.t; }).join('<br>');
+    html += '<tr><td>' + title + '</td><td>' + fmtDate(r.date) + '</td>' +
+      '<td class="stars">' + '★'.repeat(r.stars || 0) + '☆'.repeat(5 - (r.stars || 0)) + '</td>' +
+      '<td>' + ps + '</td><td>' + (r.funCheck ? r.funCheck.c + '/' + r.funCheck.t : '—') + '</td>' +
+      '<td>' + fmtMin(r.seconds) + '</td>' +
+      '<td><div class="chips">' + (r.wordsLearned || []).map(w => '<span class="chip">' + w + '</span>').join('') + '</div></td></tr>';
+  });
+  html += '</table>';
+  area.innerHTML = html;
+}
+document.getElementById('stage-filter').addEventListener('change', () => renderTable());
+document.getElementById('clear-btn').addEventListener('click', function () {
+  if (confirm('Xoá toàn bộ dữ liệu tiến độ học trên trình duyệt này?')) {
+    try { localStorage.removeItem(window.PROGRESS_KEY); } catch (e) {}
+    render();
+  }
+});
+document.addEventListener('DOMContentLoaded', render);
+</script>
+</body>
+</html>
