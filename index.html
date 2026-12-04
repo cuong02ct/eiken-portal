@@ -12,6 +12,9 @@ header{display:flex;align-items:center;justify-content:space-between}
 .chips{display:flex;gap:10px;margin:14px 0 26px;flex-wrap:wrap}
 .chip{background:#fff;border:2px solid #ffe1a8;border-radius:999px;padding:7px 14px;font-size:14px;font-weight:700}
 .chip b{color:#f08c00}
+.xfer{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:-12px 0 24px}
+.xbtn{background:#fff;border:2px solid #b8c6db;color:#3b5bdb;border-radius:999px;padding:7px 14px;font-size:13.5px;font-weight:700;cursor:pointer;font-family:inherit}
+#xmsg{font-size:13.5px;font-weight:700;color:#2d6a4f}
 .doors{display:grid;grid-template-columns:1fr 1fr;gap:22px}
 @media (min-width:601px) and (max-width:1024px){
 .door{padding:24px 22px 22px;min-height:300px}
@@ -61,6 +64,7 @@ header{display:flex;align-items:center;justify-content:space-between}
 <div class="hello"><ruby>今日<rt>きょう</rt></ruby>は どっちに する？</div>
 <div class="sub"><ruby>毎日<rt>まいにち</rt></ruby>のレッスンで<ruby>力<rt>ちから</rt></ruby>をつけて、<ruby>本番<rt>ほんばん</rt></ruby>の<ruby>問題<rt>もんだい</rt></ruby>で<ruby>確<rt>たし</rt></ruby>かめよう。</div>
 <div class="chips"><div class="chip">レッスン <b id="chipLessons">0 / 1,044</b> クリア</div><div class="chip"><ruby>試験<rt>しけん</rt></ruby> <b id="chipExams">0回</b> <ruby>受験<rt>じゅけん</rt></ruby></div><div class="chip">⭐ <ruby>星<rt>ほし</rt></ruby> <b id="chipStars">0</b> 個</div></div>
+<div class="xfer"><button class="xbtn" id="expBtn" type="button">⬇ <ruby>進捗<rt>しんちょく</rt></ruby>を<ruby>書<rt>か</rt></ruby>き<ruby>出<rt>だ</rt></ruby>す</button><label class="xbtn" for="impFile">⬆ <ruby>進捗<rt>しんちょく</rt></ruby>を<ruby>読<rt>よ</rt></ruby>み<ruby>込<rt>こ</rt></ruby>む</label><input type="file" id="impFile" accept=".json,application/json" hidden><span id="xmsg"></span></div>
 <div class="doors">
   <div class="door lesson"><div class="icon">📚</div><div class="en">Daily Lessons</div><h2><ruby>毎日<rt>まいにち</rt></ruby>レッスン</h2>
     <p>1日 25分の 5パートレッスン。<ruby>単語<rt>たんご</rt></ruby>・リスニング・リーディング・ライティングを ステージごとに 少しずつ。</p>
@@ -86,28 +90,110 @@ header{display:flex;align-items:center;justify-content:space-between}
 <script>
 (function(){
   function fmt(n){return n.toLocaleString('en-US');}
-  var done=0, stars=0, exams=0;
-  try{
-    var raw=localStorage.getItem('eikenKidsProgress.v1');
-    if(raw){
-      var p=JSON.parse(raw), ls=(p&&p.lessons)||{};
-      Object.keys(ls).forEach(function(k){
-        var r=ls[k]||{};
-        if(r.done)done++;
-        stars+=(typeof r.stars==='number'?r.stars:0);
-      });
-    }
-  }catch(e){}
-  try{
-    var eraw=localStorage.getItem('eikenExamHistory.v1');
-    if(eraw){
-      var arr=JSON.parse(eraw);
-      if(Array.isArray(arr))exams=arr.length;
-    }
-  }catch(e){}
-  document.getElementById('chipLessons').textContent=fmt(done)+' / '+fmt(1044);
-  document.getElementById('chipExams').textContent=fmt(exams)+'回';
-  document.getElementById('chipStars').textContent=fmt(stars);
+  var PKEY='eikenKidsProgress.v1', EKEY='eikenExamHistory.v1';
+  function refreshChips(){
+    var done=0, stars=0, exams=0;
+    try{
+      var raw=localStorage.getItem(PKEY);
+      if(raw){
+        var p=JSON.parse(raw), ls=(p&&p.lessons)||{};
+        Object.keys(ls).forEach(function(k){
+          var r=ls[k]||{};
+          if(r.done)done++;
+          stars+=(typeof r.stars==='number'?r.stars:0);
+        });
+      }
+    }catch(e){}
+    try{
+      var eraw=localStorage.getItem(EKEY);
+      if(eraw){
+        var arr=JSON.parse(eraw);
+        if(Array.isArray(arr))exams=arr.length;
+      }
+    }catch(e){}
+    document.getElementById('chipLessons').textContent=fmt(done)+' / '+fmt(1044);
+    document.getElementById('chipExams').textContent=fmt(exams)+'回';
+    document.getElementById('chipStars').textContent=fmt(stars);
+  }
+  /* ----- 進捗の書き出し/読み込み（マージ方式） ----- */
+  function xRead(key, fb){ try{ var v=localStorage.getItem(key); return v?JSON.parse(v):fb; }catch(e){ return fb; } }
+  function xBest(x, y){ if(!x) return y||null; if(!y) return x; if((y.c||0)>(x.c||0)) return y; if((y.c||0)===(x.c||0)&&(y.t||0)>(x.t||0)) return y; return x; }
+  function xMergeRec(a, b){
+    if(!a) return b; if(!b) return a;
+    var out={};
+    out.done=!!(a.done||b.done);
+    out.stars=Math.max(a.stars||0, b.stars||0);
+    out.seconds=Math.max(a.seconds||0, b.seconds||0);
+    var dates=[a.date,b.date].filter(Boolean).sort();
+    out.date=dates.length?dates[0]:null;
+    var seen={}, words=[];
+    (a.wordsLearned||[]).concat(b.wordsLearned||[]).forEach(function(w){ if(!seen[w]){ seen[w]=1; words.push(w); } });
+    out.wordsLearned=words;
+    out.partScores={};
+    var pk={}, all=Object.keys(a.partScores||{}).concat(Object.keys(b.partScores||{}));
+    all.forEach(function(k){ pk[k]=1; });
+    Object.keys(pk).forEach(function(k){ out.partScores[k]=xBest((a.partScores||{})[k], (b.partScores||{})[k]); });
+    out.funCheck=xBest(a.funCheck, b.funCheck);
+    return out;
+  }
+  function xMergeLessons(cur, inc){
+    var out={}, all={};
+    Object.keys(cur||{}).concat(Object.keys(inc||{})).forEach(function(k){ all[k]=1; });
+    Object.keys(all).forEach(function(k){ out[k]=xMergeRec((cur||{})[k], (inc||{})[k]); });
+    return out;
+  }
+  function xMergeExams(cur, inc){
+    var seen={}, out=[];
+    (cur||[]).concat(inc||[]).forEach(function(r){
+      if(!r) return;
+      var k=[r.grade,r.session,r.score,r.total,r.date].join('|');
+      if(!seen[k]){ seen[k]=1; out.push(r); }
+    });
+    out.sort(function(x,y){ return String(x.date||'').localeCompare(String(y.date||'')); });
+    return out.slice(-200);
+  }
+  function xBuildExport(){
+    return { app:'eiken-portal-progress', version:1, exportedAt:new Date().toISOString(),
+             lessons:xRead(PKEY,{lessons:{}}), examHistory:xRead(EKEY,[]) };
+  }
+  function xImportData(data){
+    if(!data||typeof data!=='object'||(!data.lessons&&!data.examHistory)) throw new Error('bad file');
+    var cur=xRead(PKEY,{lessons:{}});
+    if(!cur.lessons)cur.lessons={};
+    var before=Object.keys(cur.lessons).filter(function(k){ return (cur.lessons[k]||{}).done; }).length;
+    cur.lessons=xMergeLessons(cur.lessons,(data.lessons&&data.lessons.lessons)||{});
+    localStorage.setItem(PKEY, JSON.stringify(cur));
+    var curEx=xRead(EKEY,[]);
+    var mergedEx=xMergeExams(curEx, Array.isArray(data.examHistory)?data.examHistory:[]);
+    localStorage.setItem(EKEY, JSON.stringify(mergedEx));
+    var after=Object.keys(cur.lessons).filter(function(k){ return (cur.lessons[k]||{}).done; }).length;
+    return { newDone:after-before, totalDone:after, examsAdded:mergedEx.length-curEx.length, totalExams:mergedEx.length };
+  }
+  window.EikenXfer={ buildExport:xBuildExport, importData:xImportData, mergeLessons:xMergeLessons, mergeExams:xMergeExams };
+  document.getElementById('expBtn').addEventListener('click', function(){
+    var blob=new Blob([JSON.stringify(xBuildExport(),null,2)],{type:'application/json'});
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download='eiken-progress-'+new Date().toISOString().slice(0,10)+'.json';
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },500);
+    document.getElementById('xmsg').textContent='ファイルを保存しました。';
+  });
+  document.getElementById('impFile').addEventListener('change', function(ev){
+    var f=ev.target.files&&ev.target.files[0];
+    if(!f) return;
+    var rd=new FileReader();
+    rd.onload=function(){
+      try{
+        var r=xImportData(JSON.parse(String(rd.result)));
+        refreshChips();
+        document.getElementById('xmsg').textContent='読み込みました： レッスン +'+r.newDone+'（合計 '+r.totalDone+'）、試験 +'+r.examsAdded+'（合計 '+r.totalExams+'）';
+      }catch(e){ document.getElementById('xmsg').textContent='読み込めませんでした。ファイルを確認してください。'; }
+      ev.target.value='';
+    };
+    rd.readAsText(f);
+  });
+  refreshChips();
 })();
 </script>
 </body></html>

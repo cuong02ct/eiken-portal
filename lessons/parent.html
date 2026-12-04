@@ -22,6 +22,10 @@
   .empty { background: #fff; border-radius: 12px; padding: 20px; text-align: center; color: #666; }
   a.back { color: #2d6a4f; }
   button.clear { margin-top: 18px; background: #fff; border: 1px solid #d66; color: #c0392b; border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+  .xfer-btn { background: #2d6a4f; color: #fff; border: none; border-radius: 10px; padding: 11px 18px; font-size: 15px; font-weight: bold; cursor: pointer; margin: 4px 8px 4px 0; display: inline-block; }
+  .xfer-btn.alt { background: #fff; color: #2d6a4f; border: 2px solid #2d6a4f; }
+  #xfer-msg { margin-top: 10px; font-size: 14.5px; font-weight: 600; }
+  #xfer-msg.ok { color: #2d6a4f; } #xfer-msg.err { color: #c0392b; }
   .stars { color: #f39c12; }
   select { font-size: 15px; padding: 6px 10px; border-radius: 8px; border: 1px solid #ccd; margin: 8px 0 14px; }
   .bar { height: 12px; background: #edf1f4; border-radius: 999px; overflow: hidden; margin-top: 8px; }
@@ -68,12 +72,23 @@
   </label>
   <div id="table-area"></div>
   <div class="note">
-    <b>Lưu ý về dữ liệu:</b> tiến độ học được lưu <b>chỉ trong trình duyệt này</b> (localStorage trên máy đang dùng) — không gửi lên máy chủ, không đồng bộ sang thiết bị khác.
-    Muốn xem đúng tiến độ, hãy mở trang này bằng cùng trình duyệt/máy mà trẻ đã học.<br>
+    <b>Lưu ý về dữ liệu:</b> tiến độ học được lưu <b>chỉ trong trình duyệt này</b> (localStorage trên máy đang dùng) — không gửi lên máy chủ, không tự đồng bộ sang thiết bị khác.
+    Muốn xem đúng tiến độ, hãy mở trang này bằng cùng trình duyệt/máy mà trẻ đã học — hoặc dùng mục <b>Chia sẻ tiến độ giữa các máy</b> ở dưới để xuất/nhập tiến độ giữa các thiết bị.<br>
     <b>Cổng stage (stage gate):</b> khi học xong các lesson của một stage, mốc chính thức để lên stage tiếp theo là làm <b>nguyên 1 kỳ thi thật của cấp tương ứng trên trang luyện đề Eiken</b> (web 英検 過去問トレーニング riêng) đạt benchmark nội bộ: Stage 1 ≥ 80%/50 câu, Stage 2 ≥ 75%/65 câu, Stage 3 ≥ 70%/60 câu, Stage 4 ≥ 70%/59 câu, Stage 5 ≥ 70%/61 câu, Stage 6 ≥ 70%/61 câu, Stage 7 ≥ 70%/60 câu, Stage 8 ≥ 65%/62 câu — từ Stage 3 trở đi cộng thêm các bài Writing tự đối chiếu ○ theo bài mẫu chính thức. Điểm đỗ Eiken thật tính bằng CSE score, không suy trực tiếp từ % câu đúng — các benchmark % ở đây chỉ là mốc nội bộ của chương trình.<br>
     <b>Stage 3–8 (đủ 8 cấp Eiken, không bỏ cấp nào):</b> Stage 3 (3級), Stage 4 （準2級） và Stage 5 （準2級プラス） dành cho học sinh cấp 2 — bỏ phonics, giữ hình minh hoạ sticker; Stage 6 (2級), Stage 7 （準1級） và Stage 8 (1級) là cấp độ học sinh cấp 3 / người lớn — dùng thẻ từ typographic trang nhã thay cho sticker. Phần Writing ở Stage 3–8 dùng <b>đề Writing thật + bài mẫu chính thức</b> của các kỳ thi trong kho, học sinh viết tự do rồi tự đối chiếu (không chấm tự động), luân phiên với luyện nói ở các lesson lẻ. Riêng Stage 5 （準2級プラス — cấp mới từ 2025): câu hỏi Listening là đề thật nhưng <b>âm thanh là giọng TTS đọc script thật</b> vì Eiken không phát hành audio theo từng câu cho cấp này (trong bài có ghi chú rõ).<br>
     Nội dung bài học gồm: câu hỏi lấy từ đề thi Eiken thật (ghi rõ nguồn trong bài) và tài liệu luyện tập riêng của lesson (giọng TTS Kokoro, hình minh hoạ) — hai loại được ghi nhãn tách bạch.
   </div>
+  <h2>Chia sẻ tiến độ giữa các máy</h2>
+  <div class="note">
+    Tiến độ học nằm trong trình duyệt của từng máy. Để chuyển sang máy khác: bấm <b>Xuất tiến độ</b> ở máy này để tải về 1 file JSON nhỏ,
+    chép file đó sang máy kia (USB / email / Google Drive…), rồi ở máy kia mở trang này và bấm <b>Nhập tiến độ</b>, chọn file.
+    Khi nhập, dữ liệu được <b>gộp</b> chứ không ghi đè: lesson nào đã hoàn thành ở bất kỳ máy nào cũng tính là hoàn thành, số sao lấy mức cao nhất,
+    lịch sử thi được gộp và khử trùng — nhập qua lại hai chiều đều không mất tiến độ.
+  </div>
+  <button class="xfer-btn" id="export-btn" type="button">⬇ Xuất tiến độ (tải file JSON)</button>
+  <label class="xfer-btn alt" for="import-file">⬆ Nhập tiến độ từ file</label>
+  <input type="file" id="import-file" accept=".json,application/json" hidden>
+  <div id="xfer-msg"></div>
   <button class="clear" id="clear-btn">Xoá toàn bộ dữ liệu tiến độ</button>
 </div>
 <script src="data.js"></script>
@@ -143,6 +158,87 @@ function renderTable(prog) {
   html += '</table>';
   area.innerHTML = html;
 }
+/* ---------- Chia sẻ tiến độ: Xuất / Nhập (gộp thông minh, không ghi đè) ---------- */
+var EXAM_KEY = 'eikenExamHistory.v1';
+function xRead(key, fb) { try { var v = localStorage.getItem(key); return v ? JSON.parse(v) : fb; } catch (e) { return fb; } }
+function xBest(x, y) { if (!x) return y || null; if (!y) return x; if ((y.c || 0) > (x.c || 0)) return y; if ((y.c || 0) === (x.c || 0) && (y.t || 0) > (x.t || 0)) return y; return x; }
+function xMergeRec(a, b) {
+  if (!a) return b; if (!b) return a;
+  var out = {};
+  out.done = !!(a.done || b.done);
+  out.stars = Math.max(a.stars || 0, b.stars || 0);
+  out.seconds = Math.max(a.seconds || 0, b.seconds || 0);
+  var dates = [a.date, b.date].filter(Boolean).sort();
+  out.date = dates.length ? dates[0] : null;
+  var seen = {}, words = [];
+  (a.wordsLearned || []).concat(b.wordsLearned || []).forEach(function (w) { if (!seen[w]) { seen[w] = 1; words.push(w); } });
+  out.wordsLearned = words;
+  out.partScores = {};
+  var pk = {}, all = Object.keys(a.partScores || {}).concat(Object.keys(b.partScores || {}));
+  all.forEach(function (k) { pk[k] = 1; });
+  Object.keys(pk).forEach(function (k) { out.partScores[k] = xBest((a.partScores || {})[k], (b.partScores || {})[k]); });
+  out.funCheck = xBest(a.funCheck, b.funCheck);
+  return out;
+}
+function xMergeLessons(cur, inc) {
+  var out = {}, all = {};
+  Object.keys(cur || {}).concat(Object.keys(inc || {})).forEach(function (k) { all[k] = 1; });
+  Object.keys(all).forEach(function (k) { out[k] = xMergeRec((cur || {})[k], (inc || {})[k]); });
+  return out;
+}
+function xMergeExams(cur, inc) {
+  var seen = {}, out = [];
+  (cur || []).concat(inc || []).forEach(function (r) {
+    if (!r) return;
+    var k = [r.grade, r.session, r.score, r.total, r.date].join('|');
+    if (!seen[k]) { seen[k] = 1; out.push(r); }
+  });
+  out.sort(function (x, y) { return String(x.date || '').localeCompare(String(y.date || '')); });
+  return out.slice(-200);
+}
+function xBuildExport() {
+  return { app: 'eiken-portal-progress', version: 1, exportedAt: new Date().toISOString(),
+           lessons: xRead(window.PROGRESS_KEY, { lessons: {} }), examHistory: xRead(EXAM_KEY, []) };
+}
+function xImportData(data) {
+  if (!data || typeof data !== 'object' || (!data.lessons && !data.examHistory)) throw new Error('File không đúng định dạng tiến độ Eiken.');
+  var cur = xRead(window.PROGRESS_KEY, { lessons: {} });
+  if (!cur.lessons) cur.lessons = {};
+  var before = Object.keys(cur.lessons).filter(function (k) { return (cur.lessons[k] || {}).done; }).length;
+  cur.lessons = xMergeLessons(cur.lessons, (data.lessons && data.lessons.lessons) || {});
+  localStorage.setItem(window.PROGRESS_KEY, JSON.stringify(cur));
+  var curEx = xRead(EXAM_KEY, []);
+  var mergedEx = xMergeExams(curEx, Array.isArray(data.examHistory) ? data.examHistory : []);
+  localStorage.setItem(EXAM_KEY, JSON.stringify(mergedEx));
+  var after = Object.keys(cur.lessons).filter(function (k) { return (cur.lessons[k] || {}).done; }).length;
+  return { newDone: after - before, totalDone: after, examsAdded: mergedEx.length - curEx.length, totalExams: mergedEx.length };
+}
+window.EikenXfer = { buildExport: xBuildExport, importData: xImportData, mergeLessons: xMergeLessons, mergeExams: xMergeExams };
+function xMsg(text, ok) { var m = document.getElementById('xfer-msg'); m.textContent = text; m.className = ok ? 'ok' : 'err'; }
+document.getElementById('export-btn').addEventListener('click', function () {
+  var blob = new Blob([JSON.stringify(xBuildExport(), null, 2)], { type: 'application/json' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'eiken-progress-' + new Date().toISOString().slice(0, 10) + '.json';
+  document.body.appendChild(a); a.click();
+  setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  xMsg('Đã tải file tiến độ. Hãy chép file này sang máy kia và dùng nút Nhập tiến độ ở đó.', true);
+});
+document.getElementById('import-file').addEventListener('change', function (ev) {
+  var f = ev.target.files && ev.target.files[0];
+  if (!f) return;
+  var rd = new FileReader();
+  rd.onload = function () {
+    try {
+      var r = xImportData(JSON.parse(String(rd.result)));
+      render();
+      xMsg('Nhập thành công: thêm ' + r.newDone + ' lesson hoàn thành (tổng ' + r.totalDone + '), thêm ' + r.examsAdded + ' lượt thi (tổng ' + r.totalExams + ').', true);
+    } catch (e) { xMsg('Không nhập được: ' + e.message, false); }
+    ev.target.value = '';
+  };
+  rd.onerror = function () { xMsg('Không đọc được file đã chọn.', false); ev.target.value = ''; };
+  rd.readAsText(f);
+});
 document.getElementById('stage-filter').addEventListener('change', () => renderTable());
 document.getElementById('clear-btn').addEventListener('click', function () {
   if (confirm('Xoá toàn bộ dữ liệu tiến độ học trên trình duyệt này?')) {
