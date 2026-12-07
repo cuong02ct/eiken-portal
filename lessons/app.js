@@ -249,7 +249,7 @@ function renderVocab(body) {
   const grid = document.createElement('div'); grid.className = 'word-grid';
   L.words.forEach(wd => {
     const card = document.createElement('button'); card.className = 'word-card';
-    card.innerHTML = '<img src="' + wordImage(wd.w) + '" alt="' + wd.w + '"><span class="w-word">' + wd.w + '</span><span class="w-ex">' + wd.ex + '</span><span class="w-play">🔊</span>';
+    card.innerHTML = '<img src="' + wordImage(wd.w) + '" alt="' + wd.w + '"><span class="w-word">' + wd.w + '</span>' + (wd.jp ? '<span class="w-jp" style="font-size:14px;color:#2b6cb0;text-align:center;line-height:1.5;">' + wd.jp + '</span>' : '') + '<span class="w-ex">' + wd.ex + '</span><span class="w-play">🔊</span>';
     card.addEventListener('click', () => play(wordAudio(wd.w)));
     grid.appendChild(card);
   });
