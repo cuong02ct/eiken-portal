@@ -15,14 +15,14 @@ Web bài học tiếng Anh mỗi ngày ~25 phút, xây theo bản đồ curricul
   hoặc `lesson-material` (nội dung luyện tập của lesson) — không bao giờ trình bày
   tài liệu lesson như đề Eiken.
 
-> ⚠️ **TRẠNG THÁI AUDIO (đọc kỹ):** tại thời điểm bản này được đóng gói kiểm thử,
-> phần audio TTS của các stage mới (3–8) **vẫn đang được tạo ở chế độ nền**
-> (9.351 / 11.816 clip toàn web chưa xong; các stage 0–2 đã đủ 2.272 clip).
-> Script tạo audio là resumable (`production2/gen_audio_full.py`, 3 shard) — chạy tiếp
-> sẽ tự bỏ qua file đã có. File zip `eiken-lessons-web.zip` sẽ chỉ được cập nhật khi
-> audit tham chiếu file đạt **0 thiếu**; cho tới lúc đó zip hiện tại vẫn là bản
-> 210 lesson (Stage 0–2) hoàn chỉnh. Nội dung/cấu trúc của cả 1.044 lesson đã qua
-> kiểm thử đầy đủ (10.058 lượt kiểm tra jsdom, 0 lỗi) — chỉ còn thiếu file âm thanh.
+> ✅ **TRẠNG THÁI AUDIO (hoàn tất 2026-12-07):** toàn bộ audio TTS đã tạo xong —
+> **11.815 clip MP3** trong thư mục `audio/` (2.272 clip Stage 0–2 + 9.543 clip
+> Stage 3–8; manifest Stage 3–8 là 9.544 job, 1 job trùng tên file với Stage 0–2
+> nên tổng file thực tế là 11.815). Audit tham chiếu file (`production2/audit_refs2.js`)
+> trên **22.902 tham chiếu: 0 thiếu**, kiểm tra giải mã toàn bộ MP3: 0 file lỗi
+> (3 clip 0 byte phát hiện ngày 2026-12-07 đã tạo lại bằng đúng pipeline Kokoro).
+> Nội dung/cấu trúc của cả 1.044 lesson đã qua kiểm thử đầy đủ
+> (10.058 lượt kiểm tra jsdom, 0 lỗi).
 
 ## Cách mở
 - **Trang học:** mở `index.html` (Chrome, dùng offline được). Chọn stage bằng 9 tab
