@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>7ESLモック 追加練習（スピーキング・ライティング）</title>
+<style>
+* { box-sizing: border-box;}
+body { margin: 0; font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif; background: #f6f2fb; color: #333;}
+.wrap { max-width: 760px; margin: 0 auto; padding: 16px 14px 60px;}
+h1 { text-align: center; color: #5f3dc4; font-size: 26px; margin: 10px 0 4px;}
+.sub { text-align: center; color: #888; font-size: 14px; margin-bottom: 10px;}
+.badge { display: inline-block; background: #e5dbff; color: #5f3dc4; border: 1px solid #b197fc; border-radius: 999px; padding: 2px 10px; font-weight: 800; font-size: 12px;}
+.top-links { display: flex; justify-content: space-between; margin-bottom: 6px;}
+.top-links a { background: #fff; border: 2px solid #b197fc; border-radius: 999px; padding: 6px 16px; color: #5f3dc4; font-size: 14px; font-weight: bold; text-decoration: none;}
+#stage-tabs { display: flex; gap: 8px; margin: 12px 0 4px; flex-wrap: wrap;}
+.stage-tab { flex: 1 1 22%; background: #fff; border: 3px solid #d0bfff; border-radius: 14px; padding: 9px 4px; font-size: 16px; font-weight: bold; color: #555; cursor: pointer;}
+.stage-tab.active { border-color: #845ef7; background: #f3f0ff; color: #5f3dc4;}
+.card { background: #fff; border: 2px solid #e5dbff; border-radius: 16px; padding: 14px 16px; margin: 14px 0;}
+.card h2 { font-size: 20px; color: #5f3dc4; margin: 4px 0 8px;}
+.card h3 { font-size: 17px; color: #2d6a4f; margin: 14px 0 6px;}
+.prompt { background: #f8f6ff; border: 1px solid #ddd2f5; border-radius: 10px; padding: 10px 12px; white-space: pre-line; font-size: 15px;}
+.note { font-size: 13px; color: #777; white-space: pre-line;}
+textarea { width: 100%; min-height: 110px; font-size: 16px; line-height: 1.6; padding: 10px 12px; border-radius: 10px; border: 2px solid #ced4da; font-family: inherit; margin-top: 8px;}
+.wc { font-size: 12.5px; color: #888; text-align: right;}
+.model-btn { background: #5f3dc4; color: #fff; border: none; border-radius: 999px; font-size: 15px; padding: 9px 20px; cursor: pointer; margin: 10px 0 4px; box-shadow: 0 3px 0 #3b2387;}
+.model { display: none; background: #fff8e6; border: 1px solid #e5cf8a; border-radius: 10px; padding: 10px 12px; margin-top: 8px; font-size: 14.5px; white-space: pre-line;}
+.sample { border: 1px solid #e5cf8a; background: #fffdf4; border-radius: 8px; padding: 9px 11px; margin-top: 9px;}
+.sample.ss { font-weight: 700; margin-bottom: 3px;}
+.sample.why { color: #666; font-size: 13.5px; margin-top: 4px;}
+audio { width: 100%; margin: 6px 0 2px;}
+.spk-item { border-top: 1px dashed #d8cfff; padding-top: 8px; margin-top: 10px;}
+.q-text { font-size: 16px; font-weight: bold; margin: 4px 0; white-space: pre-line;}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top-links">
+<a href="index.html">← レッスンへ</a>
+<a href="../index.html">← ポータルへ</a>
+</div>
+<h1>7ESLモック 追加練習</h1>
+<div class="sub"><span class="badge">出典：7ESL</span> スピーキング・ライティングの追加練習です（7ESL作成の模擬問題で、公式問題ではありません）。レッスン本体とは別の練習ページです。</div>
+<div id="stage-tabs"></div>
+<div id="area"></div>
+</div>
+<script src="7esl-practice-data.js"></script>
+<script>
+"use strict";
+function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text!= null) e.textContent = text; return e;}
+function words(t) { var m = t.trim().match(/\S+/g); return t.trim()? m.length: 0;}
+var cur = 0;
+var tabs = document.getElementById('stage-tabs');
+window.ESL7_PRACTICE.forEach(function (s, i) {
+var b = document.createElement('button');
+b.className = 'stage-tab' + (i === 0? ' active': '');
+b.textContent = 'ステージ' + s.stage + ' ' + s.label;
+b.addEventListener('click', function () {
+cur = i;
+tabs.querySelectorAll('.stage-tab').forEach(function (x, j) { x.classList.toggle('active', j === i);});
+render();
+});
+tabs.appendChild(b);
+});
+function revealBtn(label, box) {
+var b = document.createElement('button');
+b.type = 'button'; b.className = 'model-btn'; b.textContent = label;
+b.addEventListener('click', function () {
+var open = box.style.display === 'block';
+box.style.display = open? 'none': 'block';
+b.textContent = open? label: '閉じる';
+});
+return b;
+}
+function render() {
+var s = window.ESL7_PRACTICE[cur];
+var area = document.getElementById('area');
+area.innerHTML = '';
+s.tests.forEach(function (t) {
+var head = el('div', 'card');
+head.appendChild(el('h2', null, s.label + ' 7ESLモック Test ' + t.testNo));
+if (t.topics) head.appendChild(el('p', 'note', 'トピック: ' + t.topics));
+area.appendChild(head);
+var sp = t.speaking;
+if (sp && sp.items && sp.items.length) {
+var card = el('div', 'card');
+card.appendChild(el('h2', null, 'スピーキング練習'));
+if (sp.instructions) card.appendChild(el('p', 'note', sp.instructions));
+if (sp.passage) {
+card.appendChild(el('h3', null, sp.passageTitle? 'カード: ' + sp.passageTitle: 'カードの文章'));
+card.appendChild(el('div', 'prompt', sp.passage));
+}
+if (sp.picture) card.appendChild(el('p', 'note', '' + sp.picture));
+sp.items.forEach(function (it, ii) {
+var w = el('div', 'spk-item');
+w.appendChild(el('h3', null, it.label));
+w.appendChild(el('div', 'q-text', it.q || ''));
+if (it.audioFile) {
+var au = document.createElement('audio');
+au.controls = true; au.preload = 'none'; au.src = '7esl-audio/' + it.audioFile;
+w.appendChild(au);
+}
+var box = el('div', 'model');
+box.textContent = it.model || '';
+(it.also || []).forEach(function (a) {
+var d = el('div', null, 'ほかの答え方: ' + a);
+box.appendChild(d);
+});
+w.appendChild(revealBtn('解答例を見る', box));
+w.appendChild(box);
+card.appendChild(w);
+});
+area.appendChild(card);
+}
+(t.writing || []).forEach(function (wt) {
+var card = el('div', 'card');
+card.appendChild(el('h2', null, 'ライティング練習'));
+card.appendChild(el('h3', null, wt.title));
+if (wt.note) card.appendChild(el('p', 'note', wt.note));
+if (wt.prompt) card.appendChild(el('div', 'prompt', wt.prompt));
+if (wt.givenStart) card.appendChild(el('p', 'note', '書き出し（用意されています）: ' + wt.givenStart));
+var ta = document.createElement('textarea');
+ta.placeholder = '英語で書いてください';
+var wc = el('div', 'wc', '0 words');
+ta.addEventListener('input', function () { wc.textContent = words(ta.value) + ' words' + (wt.range? '（目安 ' + wt.range + '）': '');});
+card.appendChild(ta);
+card.appendChild(wc);
+if (wt.givenEnd) card.appendChild(el('p', 'note', '結び（用意されています）: ' + wt.givenEnd));
+var box = el('div', 'model');
+var mh = el('div', null, '満点の解答例'); mh.style.fontWeight = '700';
+box.appendChild(mh);
+box.appendChild(document.createTextNode(wt.model || ''));
+(wt.samples || []).forEach(function (sm) {
+var sb = el('div', 'sample');
+sb.appendChild(el('div', 'ss', sm.label + (sm.score? ' — ' + sm.score: '')));
+sb.appendChild(el('div', null, sm.text || ''));
+if (sm.subs) sb.appendChild(el('div', 'why', sm.subs));
+if (sm.why) sb.appendChild(el('div', 'why', '解説: ' + sm.why));
+box.appendChild(sb);
+});
+card.appendChild(revealBtn('解答例とサンプルを見る', box));
+card.appendChild(box);
+area.appendChild(card);
+});
+});
+}
+render();
+</script>
+</body>
+</html>
