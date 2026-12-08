@@ -7,9 +7,9 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;background:#f4f6f8;color:#222;line-height:1.65}
-header{background:#1f5fa8;color:#fff;padding:14px 18px}
-header h1{margin:0;font-size:22px}
-header p{margin:4px 0 0;font-size:13px;opacity:.92}
+header{background:#1f5fa8;color:#fff;padding:14px 18px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+header h1{margin:0;font-size:22px;flex:1 1 auto}
+header p{margin:4px 0 0;font-size:13px;opacity:.92;flex:1 1 100%;order:3}
 .wrap{max-width:900px;margin:0 auto;padding:14px}
 .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:#fff;border:1px solid #d8dee6;border-radius:10px;padding:10px 12px;margin-bottom:12px;position:sticky;top:0;z-index:20;box-shadow:0 2px 6px rgba(0,0,0,.06)}
 .controls select{font-size:16px;padding:6px}
@@ -49,7 +49,7 @@ audio{width:100%;margin:6px 0 4px}
 .hist{font-size:13.5px;color:#444}
 .afterOnly{display:none}
 .foot{font-size:12px;color:#666;margin:22px 0 8px}
-.portal-pill{display:inline-block;background:#fff;border:2px solid #74c0fc;border-radius:999px;padding:5px 15px;color:#1971c2;font-size:13.5px;font-weight:700;text-decoration:none;margin-top:8px}
+.portal-pill{display:inline-block;background:#fff;border:2px solid #74c0fc;border-radius:999px;padding:7px 14px;color:#1971c2;font-size:14px;font-weight:700;text-decoration:none;margin-top:0;order:2}
 /* ===== Theme system (presentation only) ===== */
 #sessionSel{display:none}
 #progMsg{font-weight:700;color:#e8890c}
@@ -67,6 +67,14 @@ audio{width:100%;margin:6px 0 4px}
 .badge{border-radius:999px;padding:2px 9px;font-weight:800;font-size:11.5px}
 .badge-official{background:#e7f6ec;color:#237a43;border:1px solid #9fd8ae}
 .badge-cs{background:#fff3d6;color:#8a5a00;border:1px solid #ecc26a}
+.badge-7esl{background:#e5dbff;color:#5f3dc4;border:1px solid #b197fc}
+.why-note{display:none;background:#eef7ee;border:1px solid #bfe3c8;border-radius:8px;padding:9px 12px;margin-top:9px;font-size:14px;white-space:pre-line}
+.why-note .wt{font-weight:700;color:#237a43;font-size:12.5px}
+.sample{border:1px solid #e5cf8a;background:#fffdf4;border-radius:8px;padding:10px 12px;margin-top:10px;font-size:14px}
+.sample .ss{font-weight:700;margin-bottom:4px}
+.sample .st{white-space:pre-line}
+.reveal-btn{margin-top:10px}
+.spk-item{border-top:1px dashed #d8dee6;padding-top:6px;margin-top:10px}
 .scard .sdone{display:block;margin-top:6px;font-size:12.5px;font-weight:800;color:#237a43}
 #richResult{display:none;background:#fff;border:2px solid #2e9e5b;border-radius:12px;padding:16px 18px;margin:14px 0}
 .rr-title{font-size:18px;font-weight:800;margin-bottom:8px}
@@ -169,7 +177,7 @@ textarea{width:100%;min-height:100px;font-size:15px;padding:9px;border:1px solid
 <p>問題文はすべてテキスト表示です。まず級を選んでください。各問題のすぐ下で答えを選んでください。リスニングは問題ごとに音声を聞けます。解答・スクリプトは提出後に表示されます。</p></header>
 <div class="wrap">
 <div class="controls">
-<label>級を選ぶ <select id="gradeSel"><option value="5">5級</option><option value="4">4級</option><option value="3" selected>3級</option><option value="pre2">準2級</option><option value="2">2級</option><option value="pre1">準1級</option><option value="1">1級</option></select></label>
+<label>級を選ぶ <select id="gradeSel"><option value="5">5級</option><option value="4">4級</option><option value="3" selected>3級</option><option value="pre2">準2級</option><option value="pre2plus">準2級プラス</option><option value="2">2級</option><option value="pre1">準1級</option><option value="1">1級</option></select></label>
 <label>回を選ぶ <select id="sessionSel"></select></label>
 <span class="timer" id="timer">65:00</span>
 <button class="sub" id="tStart">タイマー開始</button>
@@ -189,7 +197,7 @@ textarea{width:100%;min-height:100px;font-size:15px;padding:9px;border:1px solid
 <div id="richResult"></div>
 <h2 class="sec">今回のセッションの履歴</h2>
 <ul class="hist" id="history"><li>まだ記録がありません（このページを開いている間だけ保存されます）</li></ul>
-<p class="foot">出典：公式の回は公益財団法人 日本英語検定協会 公式サイト（eiken.or.jp）で無料公開されている過去問です。「cloudsemi」と表示された回は、cloudsemi（mb.cloudsemi.com）に掲載された過去問で、ReadingとListeningのみです（Writingは含まれません）。個人の学習用としてのみ使ってください。なお、実際の英検の合否はCSEスコアで決まるため、正解数だけで合否は判定できません。</p>
+<p class="foot">出典：公式の回は公益財団法人 日本英語検定協会 公式サイト（eiken.or.jp）で無料公開されている過去問です。「cloudsemi」と表示された回は、cloudsemi（mb.cloudsemi.com）に掲載された過去問で、ReadingとListeningのみです（Writingは含まれません）。「7ESLモック」と表示された回は、7ESL（7esl.com）作成の模擬問題で、公式の過去問ではありません。個人の学習用としてのみ使ってください。なお、実際の英検の合否はCSEスコアで決まるため、正解数だけで合否は判定できません。</p>
 </div>
 <script src="data-5.js"></script>
 <script src="data-4.js"></script>
@@ -203,6 +211,7 @@ textarea{width:100%;min-height:100px;font-size:15px;padding:9px;border:1px solid
 <script src="csdata-pre2.js"></script>
 <script src="csdata-2.js"></script>
 <script src="csdata-pre1.js"></script>
+<script src="7esl-data.js"></script>
 <script>
 "use strict";
 const GRADE_CFG={
@@ -236,6 +245,12 @@ writing:[
 {title:"5 ライティング（Eメール）",note:"外国人の知り合い（Alex）からのEメールに返信します。本文を 40〜50語 で書いてください（自己チェック対象・自動採点されません）。",prompt:d=>d.email_from,extraNote:"Hi, Alex!\nThank you for your e-mail.\n（↓ここに本文を書く）\nBest wishes,",taId:"wEmail",placeholder:"本文を英語で書いてください",wcId:"wcEmail",wcRange:"目安 40〜50語",modelId:"modelEmail",modelField:"email_model",modelPrefix:"",modelSuffix:"\n（※あくまでも解答例です。相手の質問に答え、下線部について2つ質問しているか確認しましょう）",smKind:"email"},
 {title:"6 ライティング（英作文）",note:"QUESTIONについて、自分の考えとその理由を2つ、50〜60語 の英語で書いてください（自己チェック対象）。",prompt:d=>"QUESTION: "+d.question,taId:"wOpinion",placeholder:"英語で書いてください",wcId:"wcOpinion",wcRange:"目安 50〜60語",modelId:"modelOpinion",modelField:"opinion_model",modelPrefix:"",modelSuffix:"\n（※あくまでも解答例です。自分の考え＋理由2つが書けているか確認しましょう）",smKind:"opinion"}],
 resultNote:"ライティング2題は自動採点されません。解答例と比べて自己チェック（○/×）を付けてください。履歴には選択問題の点数のみ記録されます。",historyWord:"選択問題",alertText:"筆記80分が終わりました"},
+"pre2plus":{label:"準2級プラス",minutes:85,rMax:31,lMax:30,total:61,readingTitle:"筆記テスト（リーディング）",
+RGROUPS:[["1 短文の語句空所補充",1,17],["2 長文の内容一致選択",18,23],["3 長文の内容一致選択",24,31]],
+LGROUPS:[["第1部（対話を聞く）",1,15],["第2部（英文を聞く）",16,30]],
+listenNote:"各問題の音声は、その問題のカードの中にあります。英文はすべて一度だけ読まれます（音声そのものに含まれています）。",
+orderingNoteFrom:0,blankNote:false,writing:null,
+resultNote:"全61問が自動採点されます。",historyWord:"選択問題",alertText:"筆記85分が終わりました"},
 "2":{label:"2級",minutes:85,rMax:31,lMax:30,total:61,readingTitle:"筆記テスト（リーディング）",
 RGROUPS:[["1 短文の語句空所補充",1,17],["2 文章の空所補充",18,23],["3 長文の内容一致選択",24,31]],
 LGROUPS:[["第1部（対話を聞き、その質問に答える）",1,15],["第2部（英文を聞き、その質問に答える）",16,30]],
@@ -270,7 +285,7 @@ const gradeSel=document.getElementById('gradeSel'), sel=document.getElementById(
 function cfg(){return GRADE_CFG[curGrade];}
 function DATA(){return DATA_BY_GRADE[curGrade];}
 function curD(){return DATA()[cur];}
-function wr(){return curD().source==='cloudsemi'?null:cfg().writing;}
+function wr(){return (curD().source==='cloudsemi'||curD().source==='7esl')?null:cfg().writing;}
 function eR(){return curD().rMax||cfg().rMax;}
 function eL(){return curD().lMax||cfg().lMax;}
 function eT(){return curD().total||cfg().total;}
@@ -303,6 +318,8 @@ head.appendChild(el('span','qn',(sec==='R'?'( '+item.n+')':'No. '+item.n)));
 head.appendChild(el('span','mark',''));card.appendChild(head);
 if(item.image){const img=document.createElement('img');img.className='qimg';img.src=item.image;img.alt=(sec==='R'?'( '+item.n+') の問題画像':'No. '+item.n+' のイラスト');card.appendChild(img);}
 if(sec==='L'){const au=document.createElement('audio');au.controls=true;au.preload='none';au.src=item.audio;card.appendChild(au);}
+if(item.picDesc)card.appendChild(el('div','stem','【イラスト】'+item.picDesc));
+if(item.picGap)card.appendChild(el('p','note','※ この問題のイラストは収録されていません。音声を聞いて答えてください。'));
 if(sec==='R'){
 const st=stemText(item);
 if(st)card.appendChild(el('div','stem',st));
@@ -313,6 +330,7 @@ const opts=el('div','opts');
 item.options.forEach((t,i)=>opts.appendChild(optionLabel(sec,item.n,i+1,t)));
 card.appendChild(opts);
 card.appendChild(el('div','correct-note',''));
+if(item.why){const w=el('div','why-note');w.appendChild(el('div','wt','解説'));w.appendChild(document.createTextNode(item.why));card.appendChild(w);}
 if(sec==='L'){
 const tr=el('div','transcript');
 tr.appendChild(el('div','tt','スクリプト（提出後に表示）'));
@@ -372,7 +390,7 @@ l.appendChild(i);l.appendChild(document.createTextNode(t));d.appendChild(l);
 return d;
 }
 function load(){
-document.getElementById('pdfRow').style.display=curD().source==='cloudsemi'?'none':'';
+document.getElementById('pdfRow').style.display=(curD().source==='cloudsemi'||curD().source==='7esl')?'none':'';
 document.getElementById('pdfOpen').href='pdf/grade-'+curGrade+'/'+cur+'_mondai.pdf';
 document.getElementById('scriptOpen').href='pdf/grade-'+curGrade+'/'+cur+'_listening-script.pdf';
 document.getElementById('kaitoOpen').href='pdf/grade-'+curGrade+'/'+cur+'_kaito.pdf';
@@ -411,6 +429,7 @@ function doSubmit(){
 const d=DATA()[cur], c=cfg();
 const rs=grade('R',d.reading), ls=grade('L',d.listening);
 document.querySelectorAll('.transcript').forEach(e=>e.style.display='block');
+document.querySelectorAll('.why-note').forEach(e=>e.style.display='block');
 if(wr()){
 wr().forEach(t=>{
 const me=document.getElementById(t.modelId);me.style.display='block';
@@ -419,10 +438,10 @@ me.textContent=t.modelPrefix+d[t.modelField]+t.modelSuffix;
 document.querySelectorAll('.selfmark').forEach(e=>e.style.display='block');
 }
 document.querySelectorAll('.afterOnly').forEach(e=>e.style.display='inline');
-const rNote=d.source==='cloudsemi'?'この回は cloudsemi 掲載分です。ReadingとListeningのみ自動採点されます（Writingは含まれません）。':c.resultNote;
+const rNote=d.source==='cloudsemi'?'この回は cloudsemi 掲載分です。ReadingとListeningのみ自動採点されます（Writingは含まれません）。':d.source==='7esl'?'この回は 7ESLモックです（公式問題ではありません）。ReadingとListeningのみ自動採点されます。Writing・Speakingは自己チェックです。':c.resultNote;
 const html='<b>結果（'+c.label+' '+d.label+'）</b><br>筆記（リーディング）： '+rs+' / '+eR()+'<br>リスニング： '+ls+' / '+eL()+'<br><b>選択問題 合計： '+(rs+ls)+' / '+eT()+'</b><br><span class="note">'+rNote+'</span>';
 ['resultBox','resultBox2'].forEach(id=>{const b=document.getElementById(id);b.style.display='block';b.innerHTML=html;});
-history.push(c.label+' '+d.label+(d.source==='cloudsemi'?'［cloudsemi］':'［公式］')+'： '+c.historyWord+' '+(rs+ls)+' / '+eT()+'（筆記 '+rs+'/'+eR()+'・リスニング '+ls+'/'+eL()+'） '+new Date().toLocaleTimeString());
+history.push(c.label+' '+d.label+(d.source==='cloudsemi'?'［cloudsemi］':d.source==='7esl'?'［7ESL］':'［公式］')+'： '+c.historyWord+' '+(rs+ls)+' / '+eT()+'（筆記 '+rs+'/'+eR()+'・リスニング '+ls+'/'+eL()+'） '+new Date().toLocaleTimeString());
 document.getElementById('history').innerHTML=history.map(x=>'<li>'+x+'</li>').join('');
 try{
 let eh=[];try{eh=JSON.parse(localStorage.getItem('eikenExamHistory.v1'))||[];}catch(e){eh=[];}
@@ -570,9 +589,10 @@ function renderSessionCards(){
     var card=document.createElement('button');card.type='button';
     card.className='scard'+(k===sel.value?' active':'');
     var isCs=d.source==='cloudsemi';
+    var is7=d.source==='7esl';
     var total=d.total||c.total;
-    var badge=isCs?'<span class="badge badge-cs">出典：cloudsemi</span>':'<span class="badge badge-official">公式 eiken.or.jp</span>';
-    var html='<span class="sname">'+c.label+' '+d.label+'</span><span class="sdate">'+(d.date||'')+'</span><span class="smeta">'+badge+'<span>'+total+'問</span><span>'+c.minutes+'分</span>'+(isCs?'<span>Reading・Listeningのみ</span>':'')+'</span>';
+    var badge=isCs?'<span class="badge badge-cs">出典：cloudsemi</span>':is7?'<span class="badge badge-7esl">出典：7ESL</span>':'<span class="badge badge-official">公式 eiken.or.jp</span>';
+    var html='<span class="sname">'+c.label+' '+d.label+'</span><span class="sdate">'+(d.date||'')+'</span><span class="smeta">'+badge+'<span>'+total+'問</span><span>'+c.minutes+'分</span>'+(isCs?'<span>Reading・Listeningのみ</span>':is7?'<span>模擬問題（Reading・Listening・Writing・Speaking）</span>':'')+'</span>';
     var best=null;
     hist.forEach(function(r){if(r.grade===c.label&&r.session===d.label&&(best===null||r.score>best))best=r.score;});
     if(best!==null)html+='<span class="sdone">✓ 受験済み（ベスト '+best+' / '+total+'）</span>';
@@ -631,5 +651,6 @@ document.getElementById('submitBtn').addEventListener('click',function(){enhance
 enhance();
 })();
 </script>
+<script src="7esl-ui.js"></script>
 </body>
 </html>
