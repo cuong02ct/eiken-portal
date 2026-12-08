@@ -144,7 +144,27 @@ function partHeader() {
 }
 function nextButton(label) {
   return '<div class="nav-row"><button class="part-back-btn" id="back-btn" type="button">◀ ' + rubyWrap('戻る') + '</button>' +
-    '<button class="big-btn next-btn" id="next-btn">' + rubyWrap(label || '次へ ▶') + '</button></div>';
+    '<button class="big-btn next-btn" id="next-btn">' + rubyWrap(label || '次へ ▶') + '</button></div>' +
+    '<div class="gate-hint" id="gate-hint"></div>';
+}
+/* Part gate: every scored activity in the part registers with gateAdd() and
+   reports completion with gateDone(). Next stays locked until all are done. */
+function gateAdd() { if (cur && cur.gate) { cur.gate.total++; refreshGate(); } }
+function gateDone() { if (cur && cur.gate) { cur.gate.done++; refreshGate(); } }
+function gateLeft() { return cur && cur.gate ? cur.gate.total - cur.gate.done : 0; }
+function refreshGate() {
+  const btn = document.getElementById('next-btn'); if (!btn || !cur) return;
+  const hint = document.getElementById('gate-hint');
+  const left = gateLeft();
+  if (left > 0) {
+    btn.disabled = true; btn.classList.add('gated');
+    if (hint) hint.textContent = cur.lesson.stage <= 2
+      ? 'あと ' + left + 'こ！ ぜんぶ せいかいすると、つぎへ いけるよ'
+      : 'あと ' + left + 'つ！ 全部 正しく 答えると 次へ 進めるよ';
+  } else {
+    btn.disabled = false; btn.classList.remove('gated');
+    if (hint) hint.textContent = cur.gate && cur.gate.total > 0 ? '全部 出来た！ 次へ 行こう 🎉' : '';
+  }
 }
 function goBack() {
   stopAudio();
@@ -155,7 +175,7 @@ function goBack() {
   renderPart();
 }
 function bindNext(fn) {
-  $('#next-btn').addEventListener('click', () => { cur.partsDone[cur.part] = true; fn ? fn() : advance(); });
+  $('#next-btn').addEventListener('click', () => { if (gateLeft() > 0) { refreshGate(); return; } cur.partsDone[cur.part] = true; fn ? fn() : advance(); });
   const backBtn = $('#back-btn');
   if (backBtn) backBtn.addEventListener('click', goBack);
 }
@@ -166,27 +186,38 @@ function advance() {
 function renderPart() {
   stopAudio();
   updateTimer();
+  cur.gate = { total: 0, done: 0 };
   const body = $('#part-body');
   body.innerHTML = partHeader();
   [renderWarmup, renderVocab, renderListening, renderReading, renderSpeaking][cur.part](body);
+  refreshGate();
   window.scrollTo(0, 0);
 }
 
-/* Generic auto-graded MCQ: options -> buttons; first click counts. */
+/* Auto-graded MCQ: the first click scores (c/t). A wrong pick is disabled and
+   the learner retries until the correct one is chosen — the part gate opens
+   only when every question in the part has been answered correctly. */
 function mcq(container, opts) {
   const wrap = document.createElement('div'); wrap.className = 'mcq';
-  let answered = false;
+  let answered = false, locked = false;
+  gateAdd();
   opts.options.forEach((op, i) => {
     const b = document.createElement('button'); b.className = 'opt-btn';
     if (op.img) { const im = document.createElement('img'); im.src = op.img; im.alt = op.label || ''; b.appendChild(im); }
     if (op.label) { const sp = document.createElement('span'); sp.textContent = op.label; b.appendChild(sp); }
     b.addEventListener('click', () => {
-      if (answered) return; answered = true;
-      const sc = cur.scores[opts.scoreKey]; sc.t++;
-      if (i === opts.answer) { sc.c++; b.classList.add('correct'); }
-      else { b.classList.add('wrong'); wrap.children[opts.answer].classList.add('correct'); }
-      Array.from(wrap.children).forEach(x => x.disabled = true);
-      if (opts.onDone) opts.onDone(i === opts.answer);
+      if (locked || b.disabled) return;
+      const sc = cur.scores[opts.scoreKey];
+      if (!answered) { answered = true; sc.t++; if (i === opts.answer) sc.c++; }
+      if (i === opts.answer) {
+        locked = true;
+        b.classList.add('correct');
+        Array.from(wrap.children).forEach(x => x.disabled = true);
+        gateDone();
+        if (opts.onDone) opts.onDone(true);
+      } else {
+        b.classList.add('wrong'); b.disabled = true;
+      }
     });
     wrap.appendChild(b);
   });
@@ -270,8 +301,111 @@ function renderVocab(body) {
     mcq(q, { options: quizWords.map(c => ({ img: wordImage(c), label: c })), answer: quizWords.indexOf(w), scoreKey: 'p2' });
     body.appendChild(q);
   });
+  renderMatchGame(body);
   body.insertAdjacentHTML('beforeend', nextButton());
   bindNext();
+}
+
+/* Drag & drop matching game at the end of Part 2.
+   Stages 0-2: drag the picture onto its word. Stages 3-8: drag the word onto its Japanese meaning.
+   Pointer Events drag (mouse + touch) with a tap-to-select fallback. Practice only: no score is recorded. */
+function renderMatchGame(body) {
+  const L = cur.lesson;
+  const picMode = L.stage <= 2;
+  const pool = L.words.filter(wd => picMode || wd.jp);
+  if (pool.length < 3) return;
+  let picks = pool;
+  if (pool.length > 8) { // cap at 8 pairs, evenly spaced through the lesson's words
+    picks = [];
+    const step = pool.length / 8;
+    for (let i = 0; i < 8; i++) picks.push(pool[Math.floor(i * step)]);
+  }
+  const seed = globalIndex(L) * 31 + 7;
+  body.appendChild(sectionTitle(picMode ? 'ゲーム： 絵を ことばに あわせよう' : 'ゲーム： 単語と 意味を あわせよう'));
+  const hint = document.createElement('div'); hint.className = 'dd-hint';
+  hint.textContent = picMode
+    ? '絵を ドラッグして、合う ことばの 上に 置こう。タップしてから、置く場所を タップしても いいよ。'
+    : '単語をドラッグして、合う意味の上に置こう。タップして選んでから、置く場所をタップしてもよい。';
+  body.appendChild(hint);
+  const counter = document.createElement('div'); counter.className = 'dd-counter';
+  body.appendChild(counter);
+  const slots = document.createElement('div'); slots.className = 'dd-slots';
+  const slotList = [];
+  picks.forEach(wd => {
+    const s = document.createElement('div'); s.className = 'dd-slot'; s.dataset.word = wd.w;
+    const lab = document.createElement('div'); lab.className = 'dd-slot-label';
+    lab.textContent = picMode ? wd.w : wd.jp;
+    s.appendChild(lab);
+    const box = document.createElement('div'); box.className = 'dd-slot-box';
+    box.textContent = picMode ? 'ここに 絵を 置く' : 'ここに 単語を 置く';
+    s.appendChild(box);
+    slots.appendChild(s); slotList.push(s);
+  });
+  body.appendChild(slots);
+  const tray = document.createElement('div'); tray.className = 'dd-tray';
+  body.appendChild(tray);
+  const finish = document.createElement('div'); finish.className = 'dd-finish';
+  body.appendChild(finish);
+  gateAdd();
+  let done = 0, selected = null;
+  function updateCounter() { counter.textContent = 'できた： ' + done + ' / ' + picks.length; }
+  updateCounter();
+  function attempt(tile, slot) {
+    if (!tile || !slot || tile.classList.contains('dd-done') || slot.classList.contains('dd-ok')) return;
+    if (tile.dataset.word === slot.dataset.word) {
+      slot.classList.add('dd-ok');
+      const box = slot.querySelector('.dd-slot-box');
+      box.textContent = ''; box.appendChild(tile);
+      tile.classList.add('dd-done'); tile.classList.remove('dd-selected');
+      if (selected === tile) selected = null;
+      done++; updateCounter();
+      play(wordAudio(tile.dataset.word));
+      if (done === picks.length) { finish.textContent = '🎉 ぜんぶ できた！ すごい！'; gateDone(); }
+    } else {
+      tile.classList.add('dd-shake'); slot.classList.add('dd-shake');
+      setTimeout(() => { tile.classList.remove('dd-shake'); slot.classList.remove('dd-shake'); }, 450);
+    }
+  }
+  slotList.forEach(s => s.addEventListener('click', () => { if (selected) attempt(selected, s); }));
+  shuffleDeterministic(picks.slice(), seed).forEach(wd => {
+    const t = document.createElement('div'); t.className = 'dd-tile'; t.dataset.word = wd.w;
+    if (picMode) {
+      const im = document.createElement('img'); im.src = wordImage(wd.w); im.alt = ''; im.draggable = false;
+      t.appendChild(im);
+    } else {
+      t.textContent = wd.w; t.classList.add('dd-tile-text');
+    }
+    t.addEventListener('dragstart', e => e.preventDefault());
+    let drag = null;
+    t.addEventListener('pointerdown', e => {
+      if (t.classList.contains('dd-done')) return;
+      drag = { x: e.clientX, y: e.clientY, moved: false };
+      try { if (e.pointerId !== undefined && t.setPointerCapture) t.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    t.addEventListener('pointermove', e => {
+      if (!drag) return;
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (!drag.moved && Math.sqrt(dx * dx + dy * dy) > 8) { drag.moved = true; t.classList.add('dd-dragging'); }
+      if (drag.moved) t.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+    });
+    t.addEventListener('pointerup', e => {
+      if (!drag) return;
+      const wasDrag = drag.moved; drag = null;
+      t.classList.remove('dd-dragging'); t.style.transform = '';
+      if (wasDrag) {
+        t.style.visibility = 'hidden';
+        const el = document.elementFromPoint ? document.elementFromPoint(e.clientX, e.clientY) : null;
+        t.style.visibility = '';
+        const slot = el && el.closest ? el.closest('.dd-slot') : null;
+        if (slot) attempt(t, slot);
+      } else if (!t.classList.contains('dd-done')) {
+        if (selected === t) { t.classList.remove('dd-selected'); selected = null; }
+        else { if (selected) selected.classList.remove('dd-selected'); selected = t; t.classList.add('dd-selected'); }
+      }
+    });
+    t.addEventListener('pointercancel', () => { drag = null; t.classList.remove('dd-dragging'); t.style.transform = ''; });
+    tray.appendChild(t);
+  });
 }
 
 /* Part 3 — Listening (1 real exam item + 1 lesson drill) */
@@ -341,6 +475,7 @@ function renderReading(body) {
     const bank = document.createElement('div'); bank.className = 'bank';
     let progress = 0, mistakes = 0, doneOrd = false;
     const sc = cur.scores.p4; sc.t++;
+    gateAdd();
     R.ordering.tokens.forEach(tok => {
       const b = document.createElement('button'); b.className = 'tok-btn'; b.textContent = tok;
       b.addEventListener('click', () => {
@@ -349,7 +484,7 @@ function renderReading(body) {
           b.disabled = true; b.classList.add('used');
           const s = document.createElement('span'); s.className = 'placed-tok'; s.textContent = tok; placed.appendChild(s);
           progress++;
-          if (progress === R.ordering.answer.length) { doneOrd = true; if (mistakes === 0) sc.c++; placed.classList.add('complete'); }
+          if (progress === R.ordering.answer.length) { doneOrd = true; if (mistakes === 0) sc.c++; placed.classList.add('complete'); gateDone(); }
         } else { mistakes++; b.classList.add('shake'); setTimeout(() => b.classList.remove('shake'), 300); }
       });
       bank.appendChild(b);
@@ -365,6 +500,9 @@ function renderReading(body) {
    official model answer and self-evaluates. Prompt and model are exam-real (source labelled). */
 function renderWriting(body, L) {
   const W = L.writing;
+  gateAdd();
+  const wstate = { words: 0, self: false, counted: false };
+  const wcheck = () => { if (!wstate.counted && wstate.words >= 3 && wstate.self) { wstate.counted = true; gateDone(); } };
   body.appendChild(sectionTitle('ライティング： 本物の試験の問題'));
   const src = document.createElement('div'); src.className = 'source-label';
   src.textContent = '出典： ' + W.source.label + '（本物の試験の問題です）';
@@ -388,7 +526,7 @@ function renderWriting(body, L) {
   ta.placeholder = 'ここに英語で書こう…';
   body.appendChild(ta);
   const wc = document.createElement('div'); wc.className = 'word-count'; wc.textContent = '0 語'; body.appendChild(wc);
-  ta.addEventListener('input', () => { const n = (ta.value.trim().match(/\S+/g) || []).filter(x => x.length).length; wc.textContent = (ta.value.trim() ? n : 0) + ' 語'; });
+  ta.addEventListener('input', () => { const n = (ta.value.trim().match(/\S+/g) || []).filter(x => x.length).length; wc.textContent = (ta.value.trim() ? n : 0) + ' 語'; wstate.words = ta.value.trim() ? n : 0; wcheck(); });
   const modelBtn = document.createElement('button'); modelBtn.className = 'model-btn'; modelBtn.textContent = 'モデルアンサーを見る（自己チェック用）';
   body.appendChild(modelBtn);
   const modelWrap = document.createElement('div');
@@ -400,7 +538,7 @@ function renderWriting(body, L) {
     const note = document.createElement('div'); note.className = 'source-label'; note.textContent = '出典： ' + W.source.label + ' — 自分の文と比べて、セルフチェックしよう。'; modelWrap.appendChild(note);
     const self = document.createElement('div'); self.className = 'self-check';
     const mk = (label, val) => { const b = document.createElement('button'); b.className = 'self-btn'; b.textContent = label;
-      b.addEventListener('click', () => { cur.speakingSelf = val; $$('.self-btn', self).forEach(x => x.classList.remove('picked')); b.classList.add('picked'); }); return b; };
+      b.addEventListener('click', () => { cur.speakingSelf = val; $$('.self-btn', self).forEach(x => x.classList.remove('picked')); b.classList.add('picked'); wstate.self = true; wcheck(); }); return b; };
     self.appendChild(mk('😄 出来た！', 'done')); self.appendChild(mk('😊 もう少し', 'retry'));
     modelWrap.appendChild(self);
   });
@@ -417,8 +555,10 @@ function renderSpeaking(body) {
   dl.innerHTML = L.dialogue.lines.map(l => '<div class="dline"><span class="dwho">' + l.who + '</span> ' + l.text + '</div>').join('');
   body.appendChild(dl);
   const self = document.createElement('div'); self.className = 'self-check';
+  gateAdd();
+  let selfCounted = false;
   const mk = (label, val) => { const b = document.createElement('button'); b.className = 'self-btn'; b.textContent = label;
-    b.addEventListener('click', () => { cur.speakingSelf = val; $$('.self-btn', self).forEach(x => x.classList.remove('picked')); b.classList.add('picked'); }); return b; };
+    b.addEventListener('click', () => { cur.speakingSelf = val; $$('.self-btn', self).forEach(x => x.classList.remove('picked')); b.classList.add('picked'); if (!selfCounted) { selfCounted = true; gateDone(); } }); return b; };
   self.appendChild(mk('😄 出来た！', 'done')); self.appendChild(mk('😊 もう少し', 'retry'));
   body.appendChild(self);
   }
