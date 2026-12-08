@@ -2,7 +2,11 @@
    Levels: 1 / 1.25 / 1.5 — default 1.5. Choice persists in localStorage
    under one key shared by the lessons app, the exam app and the 7ESL
    practice page (same origin), so setting it once applies everywhere.
-   Audio files themselves are never modified. */
+   Audio files themselves are never modified.
+   The floating button is only shown on pages that set
+   window.EIKEN_SHOW_RATE_BTN = true before loading this file
+   (currently just the parent page); every other page only applies
+   the stored/default rate without showing a control. */
 (function () {
   var KEY = 'eikenAudioRate.v1';
   var RATES = [1, 1.25, 1.5];
@@ -31,7 +35,7 @@
   }
   function init() {
     if (!document.body) return;
-    if (!document.getElementById('eikenRateBtn')) {
+    if (window.EIKEN_SHOW_RATE_BTN && !document.getElementById('eikenRateBtn')) {
       var b = document.createElement('button');
       b.id = 'eikenRateBtn';
       b.type = 'button';
