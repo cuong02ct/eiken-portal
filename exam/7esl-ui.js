@@ -96,6 +96,7 @@ var au = document.createElement('audio');
 au.controls = true;
 au.preload = 'none';
 au.src = it.audio;
+if (window.EikenRate) EikenRate.applyTo(au);
 wrap.appendChild(au);
 }
 var box = el('div', 'model');

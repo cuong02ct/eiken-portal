@@ -45,6 +45,7 @@ audio { width: 100%; margin: 6px 0 2px;}
 <div id="area"></div>
 </div>
 <script src="7esl-practice-data.js"></script>
+<script src="audio-rate.js"></script>
 <script>
 "use strict";
 function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text!= null) e.textContent = text; return e;}
@@ -98,6 +99,7 @@ w.appendChild(el('div', 'q-text', it.q || ''));
 if (it.audioFile) {
 var au = document.createElement('audio');
 au.controls = true; au.preload = 'none'; au.src = '7esl-audio/' + it.audioFile;
+if (window.EikenRate) EikenRate.applyTo(au);
 w.appendChild(au);
 }
 var box = el('div', 'model');

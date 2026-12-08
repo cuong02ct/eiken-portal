@@ -212,6 +212,7 @@ textarea{width:100%;min-height:100px;font-size:15px;padding:9px;border:1px solid
 <script src="csdata-2.js"></script>
 <script src="csdata-pre1.js"></script>
 <script src="7esl-data.js"></script>
+<script src="audio-rate.js"></script>
 <script>
 "use strict";
 const GRADE_CFG={
@@ -317,7 +318,7 @@ const head=el('div','qhead');
 head.appendChild(el('span','qn',(sec==='R'?'( '+item.n+')':'No. '+item.n)));
 head.appendChild(el('span','mark',''));card.appendChild(head);
 if(item.image){const img=document.createElement('img');img.className='qimg';img.src=item.image;img.alt=(sec==='R'?'( '+item.n+') の問題画像':'No. '+item.n+' のイラスト');card.appendChild(img);}
-if(sec==='L'){const au=document.createElement('audio');au.controls=true;au.preload='none';au.src=item.audio;card.appendChild(au);}
+if(sec==='L'){const au=document.createElement('audio');au.controls=true;au.preload='none';au.src=item.audio;if(window.EikenRate)EikenRate.applyTo(au);card.appendChild(au);}
 if(item.picDesc)card.appendChild(el('div','stem','【イラスト】'+item.picDesc));
 if(item.picGap)card.appendChild(el('p','note','※ この問題のイラストは収録されていません。音声を聞いて答えてください。'));
 if(sec==='R'){
@@ -562,6 +563,7 @@ function enhanceSections(){
 function enhanceAudio(){
   if(tier()==='standard')return;
   document.querySelectorAll('#examArea audio').forEach(function(au){
+    if(window.EikenRate)EikenRate.applyTo(au);
     if(au.dataset.enh)return;au.dataset.enh='1';
     au.removeAttribute('controls');au.classList.add('audio-hidden');
     var btn=document.createElement('button');btn.type='button';btn.className='play-big';

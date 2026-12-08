@@ -30,6 +30,7 @@ function stopAudio() {
 function play(src) {
   stopAudio();
   const a = new Audio(src);
+  if (window.EikenRate) EikenRate.applyTo(a);
   currentAudio = a;
   a.addEventListener('ended', () => { if (currentAudio === a) currentAudio = null; });
   const p = a.play(); if (p && p.catch) p.catch(() => {});
@@ -281,7 +282,7 @@ function renderListening(body) {
   src.textContent = '出典： ' + ex.source.label + '（本物の試験の問題です）';
   body.appendChild(src);
   if (ex.image) { const im = document.createElement('img'); im.className = 'exam-img'; im.src = ex.image; im.alt = 'しけんの え'; body.appendChild(im); }
-  const au = document.createElement('audio'); au.controls = true; au.src = ex.audio; au.className = 'exam-audio'; body.appendChild(au);
+  const au = document.createElement('audio'); au.controls = true; au.src = ex.audio; au.className = 'exam-audio'; if (window.EikenRate) EikenRate.applyTo(au); body.appendChild(au);
   if (ex.audioTts) { const tn = document.createElement('div'); tn.className = 'src-label'; tn.textContent = '※ この音声は、本物の試験問題のスクリプトを練習用に読み上げたTTS音声です（本番の音声ではありません）。'; body.appendChild(tn); }
   const q = document.createElement('div'); q.className = 'q-text'; q.textContent = 'きいて、こたえを えらぼう。'; body.appendChild(q);
   mcq(body, { options: ex.options.map(o => ({ label: o })), answer: ex.answer, scoreKey: 'p3' });
@@ -292,7 +293,7 @@ function renderListening(body) {
     src2.textContent = '出典： ' + ex2.source.label + '（本物の試験の問題です）';
     body.appendChild(src2);
     if (ex2.image) { const im2 = document.createElement('img'); im2.className = 'exam-img'; im2.src = ex2.image; im2.alt = 'しけんの え'; body.appendChild(im2); }
-    const au2 = document.createElement('audio'); au2.controls = true; au2.src = ex2.audio; au2.className = 'exam-audio'; body.appendChild(au2);
+    const au2 = document.createElement('audio'); au2.controls = true; au2.src = ex2.audio; au2.className = 'exam-audio'; if (window.EikenRate) EikenRate.applyTo(au2); body.appendChild(au2);
     const q2 = document.createElement('div'); q2.className = 'q-text'; q2.textContent = 'きいて、こたえを えらぼう。'; body.appendChild(q2);
     mcq(body, { options: ex2.options.map(o => ({ label: o })), answer: ex2.answer, scoreKey: 'p3' });
     body.insertAdjacentHTML('beforeend', nextButton());
