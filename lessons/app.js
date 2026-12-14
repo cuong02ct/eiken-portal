@@ -201,7 +201,16 @@ function mcq(container, opts) {
   const wrap = document.createElement('div'); wrap.className = 'mcq';
   let answered = false, locked = false;
   gateAdd();
-  opts.options.forEach((op, i) => {
+  // Shuffle option order on every render (user request 2026-12-14): entering
+  // or redoing a lesson gives a fresh order, so the correct answer is not
+  // memorised by position. Order stays fixed while answering this question.
+  const order = opts.options.map((op, i) => i);
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const t = order[i]; order[i] = order[j]; order[j] = t;
+  }
+  order.forEach(i => {
+    const op = opts.options[i];
     const b = document.createElement('button'); b.className = 'opt-btn';
     if (op.img) { const im = document.createElement('img'); im.src = op.img; im.alt = op.label || ''; b.appendChild(im); }
     if (op.label) { const sp = document.createElement('span'); sp.textContent = op.label; b.appendChild(sp); }
