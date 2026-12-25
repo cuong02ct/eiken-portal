@@ -394,7 +394,7 @@ function renderVocab(body) {
   const grid = document.createElement('div'); grid.className = 'word-grid';
   L.words.forEach(wd => {
     const card = document.createElement('button'); card.className = 'word-card';
-    card.innerHTML = '<img src="' + wordImage(wd.w) + '" alt="' + wd.w + '"><span class="w-word">' + wd.w + '</span>' + (window.EikenI18n.glossFor(wd) ? '<span class="w-jp" style="font-size:14px;color:#2b6cb0;text-align:center;line-height:1.5;">' + window.EikenI18n.glossFor(wd) + '</span>' : '') + '<span class="w-ex">' + wd.ex + '</span><span class="w-play">🔊</span>';
+    card.innerHTML = '<img src="' + wordImage(wd.w) + '" alt="' + wd.w + '"><span class="w-word">' + wd.w + '</span>' + (window.EikenI18n.glossFor(wd) ? '<span class="w-jp">' + window.EikenI18n.glossFor(wd) + '</span>' : '') + '<span class="w-ex">' + wd.ex + '</span><span class="w-play">🔊</span>';
     card.addEventListener('click', () => play(wordAudio(wd.w)));
     grid.appendChild(card);
   });
@@ -451,7 +451,7 @@ function renderMatchGame(body) {
   const slotList = [];
   picks.forEach(wd => {
     const s = document.createElement('div'); s.className = 'dd-slot'; s.dataset.word = wd.w;
-    const lab = document.createElement('div'); lab.className = 'dd-slot-label';
+    const lab = document.createElement('div'); lab.className = 'dd-slot-label' + (picMode ? '' : ' gloss');
     lab.textContent = picMode ? wd.w : window.EikenI18n.glossFor(wd);
     s.appendChild(lab);
     const box = document.createElement('div'); box.className = 'dd-slot-box';

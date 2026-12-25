@@ -104,7 +104,7 @@
   .opt-btn { background: #fff; border: 3px solid #ced4da; border-radius: 16px; padding: 12px 16px; font-size: 19px; cursor: pointer; display: flex; align-items: center; gap: 14px; text-align: left; }
   .opt-btn img { width: 84px; height: 84px; object-fit: cover; border-radius: 10px; }
   .opt-text { display: flex; flex-direction: column; gap: 2px; }
-  .opt-sub { font-size: 15px; font-weight: 700; color: #2b6cb0; line-height: 1.45; }
+  .opt-sub { font-size: 14px; font-weight: 400; color: #7d838d; line-height: 1.45; }
   .opt-btn.correct { border-color: #51cf66; background: #ebfbee; }
   .opt-btn.wrong { border-color: #ff6b6b; background: #fff5f5; }
   .q-block { background: #fff; border-radius: 16px; padding: 12px 14px; margin: 12px 0; border: 2px solid #f1e8d2; }
@@ -114,6 +114,7 @@
   .word-card { background: #fff; border: 3px solid #ffd166; border-radius: 16px; padding: 8px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; }
   .word-card img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; }
   .w-word { font-size: 22px; font-weight: bold; }
+  .w-jp { font-size: 14px; font-weight: 400; color: #7d838d; text-align: center; line-height: 1.5; }
   .w-ex { font-size: 13px; color: #777; text-align: center; }
   .w-play { font-size: 18px; }
   .dd-hint { font-size: 14px; color: #666; margin: 2px 0 8px; line-height: 1.6; }
@@ -121,6 +122,7 @@
   .dd-slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px; }
   .dd-slot { border: 3px dashed #ffb703; border-radius: 14px; padding: 8px; background: #fffdf5; text-align: center; }
   .dd-slot-label { font-weight: 700; font-size: 17px; margin-bottom: 6px; overflow-wrap: break-word; }
+  .dd-slot-label.gloss { font-weight: 400; font-size: 15px; color: #7d838d; }
   .dd-slot-box { min-height: 64px; display: flex; align-items: center; justify-content: center; color: #999; font-size: 13px; border-radius: 10px; background: #fafafa; padding: 4px; }
   .dd-slot.dd-ok { border-style: solid; border-color: #38b000; background: #f0fff4; }
   .dd-tray { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 10px; }
@@ -390,11 +392,11 @@
     <div id="part-body"></div>
   </div>
 </div>
-<script src="data.js?v=20261225-gloss2"></script>
-<script src="content-i18n.js?v=20261225-gloss2"></script>
-<script src="i18n.js?v=20261225-gloss2"></script>
+<script src="data.js?v=20261225-gloss3"></script>
+<script src="content-i18n.js?v=20261225-gloss3"></script>
+<script src="i18n.js?v=20261225-gloss3"></script>
 <script src="audio-rate.js"></script>
-<script src="app.js?v=20261225-gloss2"></script>
+<script src="app.js?v=20261225-gloss3"></script>
 <script>
 window.renderLangPicker = function () {
   var menu = document.getElementById('lang-menu'); if (!menu || !window.EikenI18n) return;
