@@ -1,9 +1,10 @@
 'use strict';
 /* 毎日英語レッスン (family portal edition) — UI language layer, synced from store APK 1.5.
  * 8 UI languages, Japanese default: ja, vi, ne, id, zh, ko, th, pt-BR.
- * Lesson content stays English; vocabulary glosses (data.js `jp` field)
- * stay Japanese in this round — glossFor() is the single hook where a
- * per-language gloss field (e.g. wd.vi) can be added later.
+ * Lesson content stays English; vocabulary glosses (data.js `jp` field,
+ * stages 3-8) are translated in content-i18n.js `window.GLOSS_I18N`
+ * (English word -> [vi, ne, id, zh, ko, th, pt-BR]); glossFor() is the
+ * single hook, Japanese UI keeps the Japanese gloss.
  * Choice persists in localStorage and syncs via the Firestore progress
  * doc (sync.js `uiLang` field). Switching applies immediately:
  * static [data-i18n] nodes are re-labelled and an 'eiken-lang-changed'
@@ -869,6 +870,23 @@
     if (S[code]) Object.assign(S[code], PORTAL_EXTRA[code]);
   });
 
+  /* Exercise instruction lines (2026-12-25 round 2): English exercise
+     sentences stay English (learning target); the instruction above
+     them is always in the selected UI language. */
+  var INSTR_EXTRA = {
+    ja: { fillBlankInstr:'空らんに入る言葉を選ぼう。', englishQuestionInstr:'英語の質問を読んで、正しい答えを選ぼう。' },
+    vi: { fillBlankInstr:'Chọn từ thích hợp điền vào chỗ trống.', englishQuestionInstr:'Đọc câu hỏi tiếng Anh và chọn đáp án đúng.' },
+    ne: { fillBlankInstr:'खाली ठाउँमा मिल्ने शब्द छान्नुहोस्।', englishQuestionInstr:'अङ्ग्रेजी प्रश्न पढेर सही उत्तर छान्नुहोस्।' },
+    id: { fillBlankInstr:'Pilih kata yang tepat untuk mengisi bagian kosong.', englishQuestionInstr:'Baca pertanyaan bahasa Inggris dan pilih jawaban yang benar.' },
+    zh: { fillBlankInstr:'选择合适的词填入空格。', englishQuestionInstr:'读英语问题，选择正确答案。' },
+    ko: { fillBlankInstr:'빈칸에 들어갈 알맞은 단어를 고르세요.', englishQuestionInstr:'영어 질문을 읽고 정답을 고르세요.' },
+    th: { fillBlankInstr:'เลือกคำที่เหมาะสมเติมในช่องว่าง', englishQuestionInstr:'อ่านคำถามภาษาอังกฤษแล้วเลือกคำตอบที่ถูกต้อง' },
+    'pt-BR': { fillBlankInstr:'Escolha a palavra certa para completar o espaço.', englishQuestionInstr:'Leia a pergunta em inglês e escolha a resposta certa.' }
+  };
+  Object.keys(INSTR_EXTRA).forEach(function (code) {
+    if (S[code]) Object.assign(S[code], INSTR_EXTRA[code]);
+  });
+
 
   /* Grade names + content-string localization (2026-12-25): reading
      question prompts/options and dialogue speaker names stored in
@@ -885,13 +903,13 @@
     'pt-BR': ['Foundation','Eiken 5','Eiken 4','Eiken 3','Eiken Pre-2','Eiken Pre-2 Plus','Eiken 2','Eiken Pre-1','Eiken 1']
   };
   var SOURCE_WORDS = {
-    vi: [['出典：','Nguồn: '],['年度',''],['第','kỳ '],['回',''],['級',''],['準','Pre-'],['プラス',' Plus'],['英検','Eiken ']],
-    ne: [['出典：','स्रोत: '],['年度',''],['第','सत्र '],['回',''],['級',''],['準','Pre-'],['プラス',' Plus'],['英検','Eiken ']],
-    id: [['出典：','Sumber: '],['年度',''],['第','sesi '],['回',''],['級',''],['準','Pre-'],['プラス',' Plus'],['英検','Eiken ']],
-    zh: [['出典：','出处：'],['英検','英检'],['準','准'],['プラス','Plus']],
-    ko: [['出典：','출처: '],['年度','년도'],['第','제'],['回','회'],['級','급'],['準','준'],['プラス',' 플러스'],['英検','에이켄 ']],
-    th: [['出典：','ที่มา: '],['年度',''],['第','รอบที่ '],['回',''],['級',''],['準','Pre-'],['プラス',' Plus'],['英検','Eiken ']],
-    'pt-BR': [['出典：','Fonte: '],['年度',''],['第','sessão '],['回',''],['級',''],['準','Pre-'],['プラス',' Plus'],['英検','Eiken ']]
+    vi: [['課題英作文','bài luận theo đề'],['意見論述','bài luận ý kiến'],['公式サンプル','đề mẫu chính thức'],['音声は練習用','âm thanh luyện tập'],['Eメール','Email'],['英作文','bài luận'],['要約','tóm tắt'],['メール','email'],['旺文社','Obunsha'],['出典：','Nguồn: '],['年度',''],['第','kỳ '],['回',''],['級',''],['準','Pre-'],['プラス',' Plus'],['英検','Eiken ']],
+    ne: [['課題英作文','विषय निबन्ध'],['意見論述','विचार निबन्ध'],['公式サンプル','आधिकारिक नमुना'],['音声は練習用','अभ्यास आवाज'],['Eメール','इमेल'],['英作文','निबन्ध'],['要約','सारांश'],['メール','इमेल'],['旺文社','Obunsha'],['出典：','स्रोत: '],['年度',''],['第','सत्र '],['回',''],['級',''],['準','Pre-'],['プラス',' Plus'],['英検','Eiken ']],
+    id: [['課題英作文','esai topik'],['意見論述','esai opini'],['公式サンプル','contoh resmi'],['音声は練習用','audio latihan'],['Eメール','Email'],['英作文','esai'],['要約','ringkasan'],['メール','email'],['旺文社','Obunsha'],['出典：','Sumber: '],['年度',''],['第','sesi '],['回',''],['級',''],['準','Pre-'],['プラス',' Plus'],['英検','Eiken ']],
+    zh: [['課題英作文','命题作文'],['意見論述','观点论述'],['公式サンプル','官方样题'],['音声は練習用','练习音频'],['Eメール','邮件'],['英作文','作文'],['要約','摘要'],['メール','邮件'],['級','级'],['出典：','出处：'],['英検','英检'],['準','准'],['プラス','Plus']],
+    ko: [['課題英作文','과제 에세이'],['意見論述','의견 논술'],['公式サンプル','공식 샘플'],['音声は練習用','연습용 음성'],['Eメール','이메일'],['英作文','에세이'],['要約','요약'],['メール','이메일'],['旺文社','오분샤'],['出典：','출처: '],['年度','년도'],['第','제'],['回','회'],['級','급'],['準','준'],['プラス',' 플러스'],['英検','에이켄 ']],
+    th: [['課題英作文','เรียงความตามหัวข้อ'],['意見論述','เรียงความแสดงความคิดเห็น'],['公式サンプル','ตัวอย่างทางการ'],['音声は練習用','เสียงสำหรับฝึก'],['Eメール','อีเมล'],['英作文','เรียงความ'],['要約','สรุป'],['メール','อีเมล'],['旺文社','Obunsha'],['出典：','ที่มา: '],['年度',''],['第','รอบที่ '],['回',''],['級',''],['準','Pre-'],['プラス',' Plus'],['英検','Eiken ']],
+    'pt-BR': [['課題英作文','redação temática'],['意見論述','redação de opinião'],['公式サンプル','exemplo oficial'],['音声は練習用','áudio de prática'],['Eメール','E-mail'],['英作文','redação'],['要約','resumo'],['メール','e-mail'],['旺文社','Obunsha'],['出典：','Fonte: '],['年度',''],['第','sessão '],['回',''],['級',''],['準','Pre-'],['プラス',' Plus'],['英検','Eiken ']]
   };
   function gradeName(stage) { return (GRADE_NAME[current] || GRADE_NAME.ja)[stage] || ''; }
   function contentFor(str) {
@@ -948,11 +966,16 @@
     }
     return true;
   }
-  /* Vocabulary gloss hook: per-language gloss fields (wd.vi, wd.ne, ...)
-     can be added to data.js later; until then the Japanese gloss shows. */
+  /* Vocabulary gloss: Japanese UI shows data.js `jp`; other languages
+     look up window.GLOSS_I18N (content-i18n.js) by English word. */
+  var GLOSS_LANG_IDX = { vi: 0, ne: 1, id: 2, zh: 3, ko: 4, th: 5, 'pt-BR': 6 };
   function glossFor(wd) {
     if (!wd) return '';
-    return wd[current] || wd.jp || '';
+    var g = (window.GLOSS_I18N || {})[wd.w];
+    if (current === 'ja') return wd.jp || (g && g[7]) || '';
+    if (wd[current]) return wd[current];
+    if (g && g[GLOSS_LANG_IDX[current]]) return g[GLOSS_LANG_IDX[current]];
+    return wd.jp || '';
   }
   /* Lesson topic: Japanese topic only in Japanese UI; other languages
      show the English topic (already in data) instead of Japanese text. */

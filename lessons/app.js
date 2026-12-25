@@ -149,7 +149,7 @@ function renderLessonList(prog) {
         '<div class="lc-body">' +
         '<div class="lc-day">' + window.EikenI18n.weekdayFor(L.dayJp) + '</div>' +
         '<div class="lc-title">' + t('lessonTitle', { num: L.num, topic: window.EikenI18n.topicFor(L) }) + '</div>' +
-        '<div class="lc-sub">' + L.topicEn + ' ／ ' + t('wordsCount', { n: L.words.length }) + '</div>' +
+        '<div class="lc-sub">' + (window.EikenI18n.getLang() === 'ja' ? L.topicEn + ' ／ ' : '') + t('wordsCount', { n: L.words.length }) + '</div>' +
         '<div class="lc-stars">' + (done ? stars + ' <span class="lc-badge">' + t('badgeClear') + '</span>' : (!unlocked ? '<span class="lc-badge">' + t('badgeLocked') + '</span>' : '<span class="lc-badge">' + t('badgeStart') + '</span>')) + '</div>' +
         '</div>';
       if (unlocked) card.addEventListener('click', () => startLesson(L.key));
@@ -334,6 +334,11 @@ function rubyWrap(s) {
   return s;
 }
 function sectionTitle(t) { const d = document.createElement('div'); d.className = 'sec-title'; d.innerHTML = rubyWrap(t); return d; }
+/* Localized instruction above an English exercise sentence (round 2):
+   the sentence itself is the English learning target and stays English;
+   the learner still sees what to do in the selected UI language. */
+function instrLine(key) { const d = document.createElement('div'); d.className = 'q-instr'; d.textContent = t(key); return d; }
+function isJapaneseText(str) { return /[\u3040-\u30ff\u4e00-\u9fff]/.test(String(str || '')); }
 
 /* Part 1 — Warm-up / spaced review (+1 / +3 / +7 / +14 lessons back) */
 function renderWarmup(body) {
@@ -379,7 +384,7 @@ function renderVocab(body) {
   const grid = document.createElement('div'); grid.className = 'word-grid';
   L.words.forEach(wd => {
     const card = document.createElement('button'); card.className = 'word-card';
-    card.innerHTML = '<img src="' + wordImage(wd.w) + '" alt="' + wd.w + '"><span class="w-word">' + wd.w + '</span>' + (wd.jp ? '<span class="w-jp" style="font-size:14px;color:#2b6cb0;text-align:center;line-height:1.5;">' + wd.jp + '</span>' : '') + '<span class="w-ex">' + wd.ex + '</span><span class="w-play">🔊</span>';
+    card.innerHTML = '<img src="' + wordImage(wd.w) + '" alt="' + wd.w + '"><span class="w-word">' + wd.w + '</span>' + (window.EikenI18n.glossFor(wd) ? '<span class="w-jp" style="font-size:14px;color:#2b6cb0;text-align:center;line-height:1.5;">' + window.EikenI18n.glossFor(wd) + '</span>' : '') + '<span class="w-ex">' + wd.ex + '</span><span class="w-play">🔊</span>';
     card.addEventListener('click', () => play(wordAudio(wd.w)));
     grid.appendChild(card);
   });
@@ -412,8 +417,8 @@ function renderMatchGame(body) {
   const picMode = L.stage <= 2;
   const seenLabel = {};
   const pool = L.words.filter(wd => {
-    if (!picMode && !wd.jp) return false;
-    const label = picMode ? wd.w : wd.jp;
+    if (!picMode && !window.EikenI18n.glossFor(wd)) return false;
+    const label = picMode ? wd.w : window.EikenI18n.glossFor(wd);
     if (seenLabel[label]) return false;
     seenLabel[label] = 1;
     return true;
@@ -437,7 +442,7 @@ function renderMatchGame(body) {
   picks.forEach(wd => {
     const s = document.createElement('div'); s.className = 'dd-slot'; s.dataset.word = wd.w;
     const lab = document.createElement('div'); lab.className = 'dd-slot-label';
-    lab.textContent = picMode ? wd.w : wd.jp;
+    lab.textContent = picMode ? wd.w : window.EikenI18n.glossFor(wd);
     s.appendChild(lab);
     const box = document.createElement('div'); box.className = 'dd-slot-box';
     box.textContent = t(picMode ? 'slotPic' : 'slotWord');
@@ -568,6 +573,7 @@ function renderReading(body) {
   }
   R.questions.forEach(qq => {
     const q = document.createElement('div'); q.className = 'q-block';
+    if (!isJapaneseText(qq.q)) q.appendChild(instrLine(/___|\(\s*\d*\s*\)/.test(qq.q) ? 'fillBlankInstr' : 'englishQuestionInstr'));
     const t = document.createElement('div'); t.className = 'q-text'; t.textContent = window.EikenI18n.contentFor(qq.q); q.appendChild(t);
     mcq(q, { options: qq.options.map(o => ({ label: window.EikenI18n.contentFor(o) })), answer: qq.answer, scoreKey: 'p4' });
     body.appendChild(q);
@@ -661,7 +667,7 @@ function renderWriting(body, L) {
   modelBtn.addEventListener('click', () => {
     if (modelWrap.childNodes.length) return;
     const mt = document.createElement('div'); mt.className = 'sec-title'; mt.textContent = t('modelOfficial'); modelWrap.appendChild(mt);
-    const md = document.createElement('div'); md.className = 'reading-text preserve'; md.textContent = W.model; modelWrap.appendChild(md);
+    const md = document.createElement('div'); md.className = 'reading-text preserve'; md.textContent = String(W.model || '').split('（*上記')[0].trim(); modelWrap.appendChild(md);
     const note = document.createElement('div'); note.className = 'source-label'; note.textContent = t('modelNoteReal', { label: window.EikenI18n.sourceLabelFor(W.source.label) }); modelWrap.appendChild(note);
     const self = document.createElement('div'); self.className = 'self-check';
     const mk = (label, val) => { const b = document.createElement('button'); b.className = 'self-btn'; b.textContent = label;
@@ -694,7 +700,7 @@ function renderSpeaking(body) {
     const q = document.createElement('div'); q.className = 'q-block';
     if (fc.kind === 'image-word') { const im = document.createElement('img'); im.className = 'fc-img'; im.src = wordImage(fc.image); im.alt = ''; q.appendChild(im); }
     if (fc.kind === 'audio-image' || fc.kind === 'audio-text') q.appendChild(playBtn(fc.audio, t('listen')));
-    if (fc.kind === 'text') { const t = document.createElement('div'); t.className = 'q-text'; t.textContent = window.EikenI18n.contentFor(fc.q); q.appendChild(t); }
+    if (fc.kind === 'text') { if (!isJapaneseText(fc.q)) q.appendChild(instrLine('fillBlankInstr')); const t = document.createElement('div'); t.className = 'q-text'; t.textContent = window.EikenI18n.contentFor(fc.q); q.appendChild(t); }
     const isImg = fc.kind === 'audio-image';
     mcq(q, { options: fc.options.map(o => isImg ? { img: wordImage(o), label: o } : { label: o }), answer: fc.answer, scoreKey: 'p5' });
     body.appendChild(q);
