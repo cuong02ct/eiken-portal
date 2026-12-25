@@ -47,6 +47,10 @@
   .big-btn { display: block; width: 100%; background: #ff922b; color: #fff; border: none; border-radius: 16px; font-size: 22px; font-weight: bold; padding: 14px; cursor: pointer; margin-top: 26px; box-shadow: 0 4px 0 #d9730d; }
   .big-btn.next-btn.gated { background: #ced4da; box-shadow: 0 4px 0 #adb5bd; cursor: not-allowed; }
   .gate-hint { text-align: center; font-size: 15px; font-weight: 700; color: #e8590c; margin-top: 10px; min-height: 20px; }
+  .redo-row { margin-top: 12px; }
+  .redo-row .redo-btn { margin-top: 0; background: linear-gradient(135deg, #ff8a5c, #f0643c); box-shadow: 0 5px 0 #c44a28; }
+  .reveal-btn { display: inline-flex; align-items: center; min-height: 44px; margin-top: 12px; padding: 9px 18px; border-radius: 999px; background: #e7f5ff; border: 3px solid #a9d4f5; color: #2f6da3; font-size: 15.5px; font-weight: 900; cursor: pointer; box-shadow: 0 3px 0 #a9d4f5; }
+  .reveal-btn:active { transform: translateY(2px); box-shadow: none; }
   .mcq { display: flex; flex-direction: column; gap: 10px; margin: 10px 0; }
   .opt-btn { background: #fff; border: 3px solid #ced4da; border-radius: 16px; padding: 12px 16px; font-size: 19px; cursor: pointer; display: flex; align-items: center; gap: 14px; text-align: left; }
   .opt-btn img { width: 84px; height: 84px; object-fit: cover; border-radius: 10px; }
@@ -145,32 +149,193 @@
     .finish-title { font-size: 23px; }
     .self-btn { font-size: 17px; padding: 12px 8px; }
   }
+  .lesson-card.next {
+    background: linear-gradient(180deg, #ffffff, #fff1de);
+    border-color: #f2762e; box-shadow: 0 5px 0 #f2762e;
+  }
+  .lesson-card.next:hover { border-color: #d95f1e; }
+  /* クリア済み: はっきり緑 */
+  .lesson-card.done {
+    border-color: #3fae6a;
+    background: linear-gradient(180deg, #eafff1, #b9efca);
+    box-shadow: 0 5px 0 #3fae6a;
+  }
+  .lesson-card.done .lc-title { color: #1e6b3c; }
+  /* ロック中: グレーで静かに */
+  .lesson-card.locked {
+    background: #f1ebdf; border: 3px dashed #c9b995;
+    cursor: default; box-shadow: none;
+  }
+  .lesson-card.locked:hover { transform: none; border-color: #c9b995; }
+  .lesson-card.locked .lc-day, .lesson-card.locked .lc-title,
+  .lesson-card.locked .lc-sub { color: #9a8a6d; }
+  .lc-body { flex: 1; min-width: 0; }
+  .lc-cat { width: 86px; height: 86px; flex: 0 0 86px; }
+  .cat-wrap { position: relative; display: inline-block; transform-origin: 50% 92%; }
+  .cat-wrap img {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain;
+    filter: drop-shadow(0 4px 4px rgba(107,68,35,.28));
+  }
+  .cat-wrap .f1 { animation: frame-a .9s linear infinite; }
+  .cat-wrap .f2 { opacity: 0; animation: frame-b .9s linear infinite; }
+  @keyframes frame-a { 0%, 49.9% { opacity: 1; } 50%, 100% { opacity: 0; } }
+  @keyframes frame-b { 0%, 49.9% { opacity: 0; } 50%, 100% { opacity: 1; } }
+  .anim-jump .f1, .anim-jump .f2 { animation-duration: .85s; }
+  .anim-wave .f1, .anim-wave .f2 { animation-duration: .7s; }
+  .anim-dance .f1, .anim-dance .f2 { animation-duration: .65s; }
+  .anim-star .f1, .anim-star .f2 { animation-duration: .95s; }
+  .lesson-card.locked .lc-cat { filter: grayscale(.85); opacity: .5; }
+  @keyframes cat-jump {
+    0% { transform: translateY(3px) scale(1.1, .86); }
+    18% { transform: translateY(-4px) scale(.97, 1.05) rotate(-1deg); }
+    42% { transform: translateY(-17px) scale(.94, 1.09) rotate(-2.5deg); }
+    58% { transform: translateY(-15px) scale(.96, 1.06) rotate(0deg); }
+    78% { transform: translateY(-5px) scale(1, 1.02) rotate(2deg); }
+    92% { transform: translateY(2px) scale(1.07, .9); }
+    100% { transform: translateY(3px) scale(1.1, .86); }
+  }
+  @keyframes cat-wiggle {
+    0% { transform: rotate(-6deg) translateY(0); }
+    25% { transform: rotate(0deg) translateY(-4px); }
+    50% { transform: rotate(6deg) translateY(-5px); }
+    75% { transform: rotate(0deg) translateY(-4px); }
+    100% { transform: rotate(-6deg) translateY(0); }
+  }
+  @keyframes cat-dance {
+    0% { transform: translateX(-5px) rotate(-8deg) translateY(0); }
+    25% { transform: translateX(0) rotate(0deg) translateY(-6px); }
+    50% { transform: translateX(5px) rotate(8deg) translateY(-7px); }
+    75% { transform: translateX(0) rotate(0deg) translateY(-6px); }
+    100% { transform: translateX(-5px) rotate(-8deg) translateY(0); }
+  }
+  @keyframes cat-cheer {
+    0% { transform: translateY(3px) scale(1.07, .92); }
+    22% { transform: translateY(-6px) scale(1.02, 1.04) rotate(-2deg); }
+    45% { transform: translateY(-13px) scale(1.04, 1.07) rotate(-3deg); }
+    65% { transform: translateY(-9px) scale(1.03, 1.04) rotate(0deg); }
+    85% { transform: translateY(-2px) scale(1.05, .97) rotate(3deg); }
+    100% { transform: translateY(3px) scale(1.07, .92); }
+  }
+  .anim-jump  { animation: cat-jump .85s cubic-bezier(.45,.05,.55,.95) infinite; will-change: transform; }
+  .anim-wave  { animation: cat-wiggle .7s cubic-bezier(.45,.05,.55,.95) infinite; will-change: transform; }
+  .anim-dance { animation: cat-dance .65s cubic-bezier(.45,.05,.55,.95) infinite; will-change: transform; }
+  .anim-star  { animation: cat-cheer .95s cubic-bezier(.45,.05,.55,.95) infinite; will-change: transform; }
+
+  @keyframes cat-spin {
+    0% { transform: translateY(2px) rotate(0deg) scale(1.06,.92); }
+    30% { transform: translateY(-13px) rotate(140deg) scale(.96,1.05); }
+    55% { transform: translateY(-15px) rotate(230deg) scale(.96,1.05); }
+    80% { transform: translateY(-4px) rotate(330deg) scale(1,1.02); }
+    100% { transform: translateY(2px) rotate(360deg) scale(1.06,.92); }
+  }
+  @keyframes cat-sidehop {
+    0% { transform: translate(-11px,2px) scale(1.07,.9) rotate(-3deg); }
+    25% { transform: translate(-5px,-11px) scale(.96,1.06) rotate(0deg); }
+    50% { transform: translate(11px,2px) scale(1.07,.9) rotate(3deg); }
+    75% { transform: translate(5px,-11px) scale(.96,1.06) rotate(0deg); }
+    100% { transform: translate(-11px,2px) scale(1.07,.9) rotate(-3deg); }
+  }
+  @keyframes cat-bow {
+    0%, 100% { transform: translateY(0) scale(1,1) rotate(0deg); }
+    30% { transform: translateY(5px) scale(1.05,.86) rotate(-2deg); }
+    55% { transform: translateY(-6px) scale(.97,1.05) rotate(2deg); }
+    80% { transform: translateY(1px) scale(1.02,.97) rotate(0deg); }
+  }
+  @keyframes cat-shake {
+    0%, 100% { transform: translateX(0) rotate(0deg); }
+    15% { transform: translateX(-3px) rotate(-4deg) translateY(-2px); }
+    35% { transform: translateX(3px) rotate(4deg) translateY(-4px); }
+    55% { transform: translateX(-3px) rotate(-4deg) translateY(-2px); }
+    75% { transform: translateX(3px) rotate(4deg) translateY(-4px); }
+    90% { transform: translateX(0) rotate(0deg) translateY(-1px); }
+  }
+  @keyframes cat-float {
+    0%, 100% { transform: translateY(1px) rotate(-3deg); }
+    30% { transform: translateY(-8px) rotate(0deg); }
+    55% { transform: translateY(-11px) rotate(3deg); }
+    80% { transform: translateY(-5px) rotate(0deg); }
+  }
+  /* 1 cấp = 1 kiểu chuyển động; tốc độ chậm hơn 30% so với bản trước */
+  .anim-g0 { animation: cat-jump 1.21s cubic-bezier(.45,.05,.55,.95) infinite; will-change: transform; }
+  .anim-g1 { animation: cat-wiggle 1s cubic-bezier(.45,.05,.55,.95) infinite; will-change: transform; }
+  .anim-g2 { animation: cat-dance .93s cubic-bezier(.45,.05,.55,.95) infinite; will-change: transform; }
+  .anim-g3 { animation: cat-cheer 1.36s cubic-bezier(.45,.05,.55,.95) infinite; will-change: transform; }
+  .anim-g4 { animation: cat-spin 1.5s cubic-bezier(.45,.05,.55,.95) infinite; will-change: transform; }
+  .anim-g5 { animation: cat-sidehop 1.3s cubic-bezier(.45,.05,.55,.95) infinite; will-change: transform; }
+  .anim-g6 { animation: cat-bow 1.43s cubic-bezier(.45,.05,.55,.95) infinite; will-change: transform; }
+  .anim-g7 { animation: cat-shake 1.14s cubic-bezier(.45,.05,.55,.95) infinite; will-change: transform; }
+  .anim-g8 { animation: cat-float 1.71s cubic-bezier(.45,.05,.55,.95) infinite; will-change: transform; }
+  .anim-g0 .f1, .anim-g0 .f2 { animation-duration: 1.21s; }
+  .anim-g1 .f1, .anim-g1 .f2 { animation-duration: 1s; }
+  .anim-g2 .f1, .anim-g2 .f2 { animation-duration: .93s; }
+  .anim-g3 .f1, .anim-g3 .f2 { animation-duration: 1.36s; }
+  .anim-g4 .f1, .anim-g4 .f2 { animation-duration: 1.5s; }
+  .anim-g5 .f1, .anim-g5 .f2 { animation-duration: 1.3s; }
+  .anim-g6 .f1, .anim-g6 .f2 { animation-duration: 1.43s; }
+  .anim-g7 .f1, .anim-g7 .f2 { animation-duration: 1.14s; }
+  .anim-g8 .f1, .anim-g8 .f2 { animation-duration: 1.71s; }
+  .lesson-card.done .lc-cat { animation-duration: 2.43s; }
+  .lesson-card.done .lc-cat .f1, .lesson-card.done .lc-cat .f2 { animation-duration: 2.43s; }
+  .lesson-card.locked .lc-cat, .lesson-card.locked .lc-cat .f1, .lesson-card.locked .lc-cat .f2 { animation: none; }
+  .lesson-card.locked .lc-cat .f2 { opacity: 0; }
+  .lesson-card { display: flex; gap: 14px; align-items: center; }
+  .lc-body { flex: 1; min-width: 0; }
+  .lang-bar { display: flex; justify-content: flex-end; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .lang-picker { position: relative; }
+  .lang-btn { background:#fff; border:3px solid #ffd166; border-radius:999px; padding:6px 16px; font-size:15px; font-weight:bold; color:#b97e0c; cursor:pointer; }
+  .lang-menu { position:absolute; right:0; top:calc(100% + 6px); background:#fff; border:3px solid #ffe1a8; border-radius:16px; padding:8px; display:grid; grid-template-columns:1fr 1fr; gap:6px; z-index:50; box-shadow:0 8px 24px rgba(0,0,0,.15); min-width:280px; }
+  .lang-opt { min-height:44px; border-radius:12px; border:3px solid #f0dcc0; background:#fff; font-size:15px; font-weight:bold; cursor:pointer; padding:6px 10px; }
+  .lang-opt.active { border-color:#f2762e; background:#fff3e2; color:#d95f1e; }
+
 </style>
 </head>
 <body>
 <div class="wrap">
   <div id="home">
-    <div class="home-top"><a class="portal-link runner-portal" href="../index.html">← ポータルへ</a></div>
+    <div class="home-top lang-bar">
+      <span class="lang-picker"><button type="button" class="lang-btn" id="lang-btn" data-i18n="languageTitle">言語</button><span class="lang-menu" id="lang-menu" style="display:none"></span></span>
+      <a class="portal-link runner-portal" href="../index.html" data-i18n="portalBack">← ポータルへ</a>
+    </div>
     <h1>🌈 <ruby>毎日<rt>まいにち</rt></ruby><ruby>英語<rt>えいご</rt></ruby>レッスン</h1>
-    <div class="stage-badge">ステージ0（70）・1 英検5級（40）・2 英検4級（100）・3 英検3級（115）・4 英検準2級（152）・5 英検準2級プラス（15）・6 英検2級（267）・7 英検準1級（62）・8 英検1級（223）— 全部で 1,044 レッスン</div>
+    <div class="stage-badge" data-i18n="stageBadge">ステージ0（70）・1 英検5級（40）・2 英検4級（100）・3 英検3級（115）・4 英検準2級（152）・5 英検準2級プラス（15）・6 英検2級（267）・7 英検準1級（62）・8 英検1級（223）— 全部で 1,044 レッスン</div>
     <div id="stage-tabs"></div>
     <div id="home-progress"></div>
     <div id="lesson-list"></div>
-    <a class="parent-link" href="parent.html">おうちの人用ページ（ベトナム語）はこちら</a>
-    <a class="parent-link" href="7esl-practice.html">7ESLモック追加練習（スピーキング・ライティング／出典：7ESL）はこちら</a>
+    <a class="parent-link" href="parent.html" data-i18n="parentLink">おうちの人用ページ（ベトナム語）はこちら</a>
+    <a class="parent-link" href="7esl-practice.html" data-i18n="eslLink">7ESLモック追加練習（スピーキング・ライティング／出典：7ESL）はこちら</a>
   </div>
   <div id="runner" style="display:none">
     <div class="runner-top">
-      <button id="back-home-btn" class="back-btn" type="button">← ホームに戻る</button>
-      <a class="portal-link runner-portal" href="../index.html">← ポータルへ</a>
+      <button id="back-home-btn" class="back-btn" type="button" data-i18n="backHome">← ホームに戻る</button>
+      <a class="portal-link runner-portal" href="../index.html" data-i18n="portalBack">← ポータルへ</a>
     </div>
     <div id="lesson-title"></div>
     <div id="part-body"></div>
   </div>
 </div>
 <script src="data.js"></script>
+<script src="i18n.js?v=20261225"></script>
 <script src="audio-rate.js"></script>
-<script src="app.js"></script>
+<script src="app.js?v=20261225-mastery"></script>
+<script>
+window.renderLangPicker = function () {
+  var menu = document.getElementById('lang-menu'); if (!menu || !window.EikenI18n) return;
+  menu.innerHTML = '';
+  window.EikenI18n.LANGS.forEach(function (l) {
+    var b = document.createElement('button'); b.type = 'button';
+    b.className = 'lang-opt' + (l.code === window.EikenI18n.getLang() ? ' active' : '');
+    b.textContent = l.label; b.dataset.lang = l.code;
+    b.addEventListener('click', function () { window.EikenI18n.setLang(l.code); menu.style.display = 'none'; });
+    menu.appendChild(b);
+  });
+};
+document.getElementById('lang-btn').addEventListener('click', function () {
+  var menu = document.getElementById('lang-menu');
+  window.renderLangPicker();
+  menu.style.display = menu.style.display === 'none' ? '' : 'none';
+});
+window.renderLangPicker();
+</script>
 <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore-compat.js"></script>

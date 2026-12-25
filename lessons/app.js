@@ -13,7 +13,15 @@ function loadProgress() {
   let p;
   try { p = JSON.parse(localStorage.getItem(window.PROGRESS_KEY)) || { lessons: {} }; }
   catch (e) { p = { lessons: {} }; }
-  if (!p.lessons) p.lessons = {};
+  if (!p || typeof p !== 'object' || Array.isArray(p)) p = { lessons: {} };
+  if (!p.lessons || typeof p.lessons !== 'object' || Array.isArray(p.lessons)) p.lessons = {};
+  Object.keys(p.lessons).forEach(k => {
+    const r = p.lessons[k];
+    if (!r || typeof r !== 'object' || Array.isArray(r)) { delete p.lessons[k]; return; }
+    if (!isFinite(r.stars)) r.stars = 0;
+    if (!isFinite(r.seconds)) r.seconds = 0;
+    if (!Array.isArray(r.wordsLearned)) r.wordsLearned = [];
+  });
   // migrate legacy prototype keys ("1".."5") -> "s0-1".."s0-5"
   Object.keys(p.lessons).forEach(k => {
     if (/^\d+$/.test(k)) { p.lessons['s0-' + k] = p.lessons[k]; delete p.lessons[k]; }
@@ -26,6 +34,7 @@ function saveProgress(p) {
 let currentAudio = null;
 function stopAudio() {
   if (currentAudio) { try { currentAudio.pause(); currentAudio.currentTime = 0; } catch (e) {} currentAudio = null; }
+  document.querySelectorAll('audio').forEach(a => { try { a.pause(); } catch (e) {} });
 }
 function play(src) {
   stopAudio();
@@ -52,6 +61,19 @@ function isUnlocked(prog, L) {
 }
 function stageLessons(stage) { return window.LESSONS.filter(L => L.stage === stage); }
 function stageComplete(prog, stage) { return stageLessons(stage).every(L => isDone(prog, L)); }
+const CAT_POSES = [
+  { src: 'assets/poses/pose-jump.png', src2: 'assets/poses/pose-jump2.png' },
+  { src: 'assets/poses/pose-wave.png', src2: 'assets/poses/pose-wave2.png' },
+  { src: 'assets/poses/pose-dance.png', src2: 'assets/poses/pose-dance2.png' },
+  { src: 'assets/poses/pose-star.png', src2: 'assets/poses/pose-star2.png' }
+];
+const GRADE_POSE = [0, 1, 2, 3, 0, 1, 2, 3, 0];
+function catHTML(stage, cls, delay) {
+  const pose = CAT_POSES[GRADE_POSE[stage]];
+  return '<span class="cat-wrap ' + cls + ' anim-g' + stage + '" style="animation-delay:' + delay + 's">' +
+    '<img class="f1" src="' + pose.src + '" alt="" style="animation-delay:' + delay + 's">' +
+    '<img class="f2" src="' + pose.src2 + '" alt="" style="animation-delay:' + delay + 's"></span>';
+}
 
 /* ---------- Home ---------- */
 let homeStage = null; // currently displayed stage tab
@@ -72,34 +94,38 @@ function renderHome() {
     const doneN = stageLessons(m.stage).filter(L => isDone(prog, L)).length;
     const b = document.createElement('button');
     b.className = 'stage-tab' + (m.stage === homeStage ? ' active' : '');
-    b.innerHTML = m.sub + '<span class="st-sub">' + m.nameJp + '</span>' +
-      '<span class="st-prog">' + doneN + ' / ' + stageLessons(m.stage).length + ' クリア</span>';
+    b.innerHTML = m.sub + '<span class="st-sub">' + t('gradeSub')[m.stage] + '</span>' +
+      '<span class="st-prog">' + t('clearCount', { done: doneN, total: stageLessons(m.stage).length }) + '</span>';
     b.addEventListener('click', () => { homeStage = m.stage; renderHome(); });
     tabs.appendChild(b);
   });
   const meta = window.STAGE_META[homeStage];
   const sLessons = stageLessons(homeStage);
   const doneCount = sLessons.filter(L => isDone(prog, L)).length;
-  $('#home-progress').textContent = meta.sub + '（' + meta.nameJp + '）： クリアした レッスン ' + doneCount + ' / ' + sLessons.length +
-    '　｜　全部で ' + window.LESSONS.filter(L => isDone(prog, L)).length + ' / ' + window.LESSONS.length;
+  $('#home-progress').textContent = t('homeProgress', { grade: meta.sub, done: doneCount, total: sLessons.length, allDone: window.LESSONS.filter(L => isDone(prog, L)).length, allTotal: window.LESSONS.length });
   // week groups
   const list = $('#lesson-list'); list.innerHTML = '';
   const weeks = {};
   sLessons.forEach(L => { (weeks[L.week] = weeks[L.week] || []).push(L); });
   Object.keys(weeks).sort((a, b) => a - b).forEach(wk => {
     const h = document.createElement('div'); h.className = 'week-head';
-    h.textContent = '第' + wk + '週（レッスン' + weeks[wk][0].num + '〜' + weeks[wk][weeks[wk].length - 1].num + '）';
+    h.textContent = t('weekHead', { week: wk, from: weeks[wk][0].num, to: weeks[wk][weeks[wk].length - 1].num });
     list.appendChild(h);
     weeks[wk].forEach(L => {
       const rec = prog.lessons[L.key];
       const unlocked = isUnlocked(prog, L);
       const card = document.createElement('div');
-      card.className = 'lesson-card' + (rec && rec.done ? ' done' : '') + (!unlocked ? ' locked' : '');
-      const stars = rec && rec.done ? '★'.repeat(rec.stars || 0) + '☆'.repeat(5 - (rec.stars || 0)) : '';
-      card.innerHTML = '<div class="lc-day">' + L.dayJp + '</div>' +
-        '<div class="lc-title">レッスン' + L.num + '：' + L.topicJp + '</div>' +
-        '<div class="lc-sub">' + L.topicEn + ' ／ <ruby>単語<rt>たんご</rt></ruby> ' + L.words.length + '個</div>' +
-        '<div class="lc-stars">' + (rec && rec.done ? stars + ' クリア！' : (!unlocked ? '🔒 <ruby>前<rt>まえ</rt></ruby>のレッスンを<ruby>終<rt>お</rt></ruby>わらせよう' : '<ruby>始<rt>はじ</rt></ruby>めよう！')) + '</div>';
+      const done = !!(rec && rec.done);
+      card.className = 'lesson-card' + (done ? ' done' : '') + (!unlocked ? ' locked' : (!done ? ' next' : ''));
+      const starN = Math.min(5, Math.max(0, (rec && rec.stars) || 0));
+      const stars = done ? '★'.repeat(starN) + '☆'.repeat(5 - starN) : '';
+      card.innerHTML = catHTML(L.stage, 'lc-cat', (L.num % 5) * 0.19) +
+        '<div class="lc-body">' +
+        '<div class="lc-day">' + window.EikenI18n.weekdayFor(L.dayJp) + '</div>' +
+        '<div class="lc-title">' + t('lessonTitle', { num: L.num, topic: window.EikenI18n.topicFor(L) }) + '</div>' +
+        '<div class="lc-sub">' + L.topicEn + ' ／ ' + t('wordsCount', { n: L.words.length }) + '</div>' +
+        '<div class="lc-stars">' + (done ? stars + ' <span class="lc-badge">' + t('badgeClear') + '</span>' : (!unlocked ? '<span class="lc-badge">' + t('badgeLocked') + '</span>' : '<span class="lc-badge">' + t('badgeStart') + '</span>')) + '</div>' +
+        '</div>';
       if (unlocked) card.addEventListener('click', () => startLesson(L.key));
       list.appendChild(card);
     });
@@ -119,11 +145,11 @@ function goHome() {
 function startLesson(key) {
   const L = window.LESSONS.find(x => x.key === key);
   cur = { lesson: L, part: 0, scores: { p1: { c: 0, t: 0 }, p2: { c: 0, t: 0 }, p3: { c: 0, t: 0 }, p4: { c: 0, t: 0 }, p5: { c: 0, t: 0 } },
-          startedAt: Date.now(), speakingSelf: null, partsDone: [false, false, false, false, false] };
+          startedAt: Date.now(), speakingSelf: null, redoCount: 0, partMistakes: 0, partsDone: [false, false, false, false, false] };
   homeStage = L.stage;
   $('#home').style.display = 'none';
   const runner = $('#runner'); runner.style.display = '';
-  $('#lesson-title').textContent = window.STAGE_META[L.stage].nameJp + ' レッスン' + L.num + '：' + L.topicJp;
+  $('#lesson-title').textContent = window.STAGE_META[L.stage].sub + ' ' + t('lessonTitle', { num: L.num, topic: window.EikenI18n.topicFor(L) });
   clearInterval(cur.timerInt);
   cur.timerInt = setInterval(updateTimer, 1000);
   renderPart();
@@ -132,39 +158,67 @@ function updateTimer() {
   if (!cur) return;
   const s = Math.floor((Date.now() - cur.startedAt) / 1000);
   const el = $('#timer'); if (el) el.textContent = '⏱ ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') +
-    '（目安 ' + window.STAGE_META[cur.lesson.stage].minutes[cur.part] + '分）';
+    t('timerGuide', { min: window.STAGE_META[cur.lesson.stage].minutes[cur.part] });
 }
 function partHeader() {
   const meta = window.STAGE_META[cur.lesson.stage];
-  const names = (meta && meta.partNames) || ['① ウォームアップ', '② 単語と音', '③ リスニング', '④ リーディングと文型', '⑤ スピーキングと チェック'];
+  const names = window.EikenI18n.partNames(cur.lesson.stage);
   return '<div class="part-head"><div class="part-name">' + names[cur.part] + '</div>' +
     '<div class="part-dots">' +
     [0, 1, 2, 3, 4].map(i => '<span class="dot' + (i < cur.part || cur.partsDone[i] ? ' on' : '') + (i === cur.part ? ' now' : '') + '"></span>').join('') + '</div>' +
     '<div id="timer" class="timer"></div></div>';
 }
 function nextButton(label) {
-  return '<div class="nav-row"><button class="part-back-btn" id="back-btn" type="button">◀ ' + rubyWrap('戻る') + '</button>' +
-    '<button class="big-btn next-btn" id="next-btn">' + rubyWrap(label || '次へ ▶') + '</button></div>' +
-    '<div class="gate-hint" id="gate-hint"></div>';
+  return '<div class="nav-row"><button class="part-back-btn" id="back-btn" type="button">◀ ' + rubyWrap(t('back')) + '</button>' +
+    '<button class="big-btn next-btn" id="next-btn">' + rubyWrap(label || t('next')) + '</button></div>' +
+    '<div class="gate-hint" id="gate-hint"></div>' +
+    '<div class="redo-row" id="redo-row" style="display:none"><button class="big-btn redo-btn" id="redo-btn" type="button">' + rubyWrap(t('redoBtn')) + '</button></div>';
 }
 /* Part gate: every scored activity in the part registers with gateAdd() and
    reports completion with gateDone(). Next stays locked until all are done. */
 function gateAdd() { if (cur && cur.gate) { cur.gate.total++; refreshGate(); } }
 function gateDone() { if (cur && cur.gate) { cur.gate.done++; refreshGate(); } }
 function gateLeft() { return cur && cur.gate ? cur.gate.total - cur.gate.done : 0; }
+/* Strict mastery (same rule as store APK 1.5, user 2026-12-24): one choice
+   per question; the part passes only at 100% first-try. Below 100% Next
+   stays locked, a warning shows the score, and Redo restarts the part with
+   reshuffled answers. Unscored activities count mistakes instead. */
+function partResult() {
+  const sc = cur.scores['p' + (cur.part + 1)] || { c: 0, t: 0 };
+  const mistakes = cur.partMistakes || 0;
+  const pct = sc.t > 0 ? Math.round(sc.c / sc.t * 100) : 100;
+  return { c: sc.c, t: sc.t, pct: pct, mistakes: mistakes,
+           passed: mistakes === 0 && (sc.t === 0 || sc.c === sc.t) };
+}
 function refreshGate() {
   const btn = document.getElementById('next-btn'); if (!btn || !cur) return;
   const hint = document.getElementById('gate-hint');
+  const redoRow = document.getElementById('redo-row');
   const left = gateLeft();
   if (left > 0) {
     btn.disabled = true; btn.classList.add('gated');
-    if (hint) hint.textContent = cur.lesson.stage <= 2
-      ? 'あと ' + left + 'こ！ ぜんぶ せいかいすると、つぎへ いけるよ'
-      : 'あと ' + left + 'つ！ 全部 正しく 答えると 次へ 進めるよ';
+    if (redoRow) redoRow.style.display = 'none';
+    if (hint) hint.textContent = t(cur.lesson.stage <= 2 ? 'gateLeftYoung' : 'gateLeft', { n: left });
+    return;
+  }
+  const r = partResult();
+  if (!r.passed) {
+    btn.disabled = true; btn.classList.add('gated');
+    if (hint) hint.textContent = '⚠ ' + t('partScore', { c: r.c, t: r.t, pct: r.pct }) + ' ' + t('mustAllCorrect');
+    if (redoRow) redoRow.style.display = '';
   } else {
     btn.disabled = false; btn.classList.remove('gated');
-    if (hint) hint.textContent = cur.gate && cur.gate.total > 0 ? '全部 出来た！ 次へ 行こう 🎉' : '';
+    if (redoRow) redoRow.style.display = 'none';
+    if (hint) hint.textContent = cur.gate && cur.gate.total > 0
+      ? (r.t > 0 ? t('partScore', { c: r.c, t: r.t, pct: r.pct }) + ' ' : '') + t('gateDone') : '';
   }
+}
+function redoPart() {
+  stopAudio();
+  cur.redoCount = (cur.redoCount || 0) + 1;
+  cur.scores['p' + (cur.part + 1)] = { c: 0, t: 0 };
+  cur.partsDone[cur.part] = false;
+  renderPart(); // fresh render reshuffles answers; review content is at the top
 }
 function goBack() {
   stopAudio();
@@ -175,9 +229,11 @@ function goBack() {
   renderPart();
 }
 function bindNext(fn) {
-  $('#next-btn').addEventListener('click', () => { if (gateLeft() > 0) { refreshGate(); return; } cur.partsDone[cur.part] = true; fn ? fn() : advance(); });
+  $('#next-btn').addEventListener('click', () => { if (gateLeft() > 0 || !partResult().passed) { refreshGate(); return; } cur.partsDone[cur.part] = true; fn ? fn() : advance(); });
   const backBtn = $('#back-btn');
   if (backBtn) backBtn.addEventListener('click', goBack);
+  const redoBtn = $('#redo-btn');
+  if (redoBtn) redoBtn.addEventListener('click', redoPart);
 }
 function advance() {
   if (cur.part < 4) { cur.part++; renderPart(); }
@@ -187,6 +243,7 @@ function renderPart() {
   stopAudio();
   updateTimer();
   cur.gate = { total: 0, done: 0 };
+  cur.partMistakes = 0;
   const body = $('#part-body');
   body.innerHTML = partHeader();
   [renderWarmup, renderVocab, renderListening, renderReading, renderSpeaking][cur.part](body);
@@ -194,9 +251,10 @@ function renderPart() {
   window.scrollTo(0, 0);
 }
 
-/* Auto-graded MCQ: the first click scores (c/t). A wrong pick is disabled and
-   the learner retries until the correct one is chosen — the part gate opens
-   only when every question in the part has been answered correctly. */
+/* Auto-graded MCQ, one choice only (store APK 1.5 rule): the first click
+   scores (c/t) and locks every option, showing right/wrong immediately.
+   A wrong first pick fails the part: Next stays locked with a warning and
+   a Redo button (see refreshGate). */
 function mcq(container, opts) {
   const wrap = document.createElement('div'); wrap.className = 'mcq';
   let answered = false, locked = false;
@@ -215,18 +273,19 @@ function mcq(container, opts) {
     if (op.img) { const im = document.createElement('img'); im.src = op.img; im.alt = op.label || ''; b.appendChild(im); }
     if (op.label) { const sp = document.createElement('span'); sp.textContent = op.label; b.appendChild(sp); }
     b.addEventListener('click', () => {
-      if (locked || b.disabled) return;
+      if (locked || answered || b.disabled) return;
+      answered = true; locked = true;
       const sc = cur.scores[opts.scoreKey];
-      if (!answered) { answered = true; sc.t++; if (i === opts.answer) sc.c++; }
-      if (i === opts.answer) {
-        locked = true;
-        b.classList.add('correct');
-        Array.from(wrap.children).forEach(x => x.disabled = true);
-        gateDone();
-        if (opts.onDone) opts.onDone(true);
-      } else {
-        b.classList.add('wrong'); b.disabled = true;
-      }
+      sc.t++;
+      const right = i === opts.answer;
+      if (right) sc.c++;
+      Array.from(wrap.children).forEach((x, xi) => {
+        x.disabled = true;
+        if (order[xi] === opts.answer) x.classList.add('correct');
+      });
+      if (!right) b.classList.add('wrong');
+      gateDone();
+      if (opts.onDone) opts.onDone(right);
     });
     wrap.appendChild(b);
   });
@@ -234,12 +293,13 @@ function mcq(container, opts) {
   return wrap;
 }
 function playBtn(src, label) {
-  const b = document.createElement('button'); b.className = 'play-btn'; b.textContent = label || '🔊 聞く';
+  const b = document.createElement('button'); b.className = 'play-btn'; b.textContent = label || t('listen');
   b.addEventListener('click', () => play(src));
   return b;
 }
 const RUBY_MAP = [['思い出そう', 'おもいだそう'], ['新しい', 'あたらしい'], ['並び替え', 'ならびかえ'], ['終わり', 'おわり'], ['挨拶', 'あいさつ'], ['単語', 'たんご'], ['問題', 'もんだい'], ['本物', 'ほんもの'], ['試験', 'しけん'], ['練習', 'れんしゅう'], ['文型', 'ぶんけい'], ['楽しい', 'たのしい'], ['真似', 'まね'], ['言葉', 'ことば'], ['聞いて', 'きいて'], ['選ぼう', 'えらぼう'], ['読んで', 'よんで'], ['答えよう', 'こたえよう'], ['作ろう', 'つくろう'], ['星', 'ほし'], ['見る', 'みる'], ['音', 'おと'], ['絵', 'え'], ['前', 'まえ'], ['次', 'つぎ'], ['戻る', 'もどる']];
 function rubyWrap(s) {
+  if (window.EikenI18n && window.EikenI18n.getLang() !== 'ja') return s;
   if (!(typeof cur !== 'undefined' && cur && cur.lesson && cur.lesson.stage <= 2)) return s;
   RUBY_MAP.forEach(function (pair) { s = s.split(pair[0]).join('<ruby>' + pair[0] + '<rt>' + pair[1] + '</rt></ruby>'); });
   return s;
@@ -250,13 +310,13 @@ function sectionTitle(t) { const d = document.createElement('div'); d.className 
 function renderWarmup(body) {
   const L = cur.lesson;
   if (L.warmup && L.warmup.type === 'hello') {
-    body.appendChild(sectionTitle('挨拶を聞こう！'));
-    const p = document.createElement('p'); p.className = 'lead'; p.textContent = '先生の挨拶を聞いて、答えを選ぼう。'; body.appendChild(p);
-    body.appendChild(playBtn(L.warmup.audio, '🔊 あいさつを きく'));
+    body.appendChild(sectionTitle(t('warmHelloTitle')));
+    const p = document.createElement('p'); p.className = 'lead'; p.textContent = t('warmHelloLead'); body.appendChild(p);
+    body.appendChild(playBtn(L.warmup.audio, t('listenGreeting')));
     const q = document.createElement('div'); q.className = 'q-text'; q.textContent = L.warmup.question.q; body.appendChild(q);
     mcq(body, { options: L.warmup.question.options.map(o => ({ label: o })), answer: L.warmup.question.answer, scoreKey: 'p1' });
   } else {
-    body.appendChild(sectionTitle('思い出そう！（前のレッスンの単語）'));
+    body.appendChild(sectionTitle(t('warmRecallTitle')));
     const gidx = globalIndex(L);
     const prev = window.LESSONS.slice(0, gidx);
     const picks = [];
@@ -271,7 +331,7 @@ function renderWarmup(body) {
     const allPrevWords = []; prev.forEach(pl => pl.words.forEach(w => allPrevWords.push(w.w)));
     picks.slice(0, 4).forEach((w, qi) => {
       const q = document.createElement('div'); q.className = 'q-block';
-      q.appendChild(playBtn(wordAudio(w), '🔊 聞く'));
+      q.appendChild(playBtn(wordAudio(w), t('listen')));
       const others = allPrevWords.filter(x => x !== w);
       const d1 = others[(gidx + qi * 5 + 1) % others.length], d2 = others[(gidx + qi * 7 + 3) % others.length];
       const choices = shuffleDeterministic([w, d1, d2 === d1 ? others[(gidx + 11) % others.length] : d2], gidx * 10 + qi);
@@ -286,7 +346,7 @@ function renderWarmup(body) {
 /* Part 2 — Vocabulary & phonics (phonics block only when the lesson has one) */
 function renderVocab(body) {
   const L = cur.lesson;
-  body.appendChild(sectionTitle('新しい単語（' + L.words.length + '個）'));
+  body.appendChild(sectionTitle(t('newWords', { n: L.words.length })));
   const grid = document.createElement('div'); grid.className = 'word-grid';
   L.words.forEach(wd => {
     const card = document.createElement('button'); card.className = 'word-card';
@@ -296,17 +356,17 @@ function renderVocab(body) {
   });
   body.appendChild(grid);
   if (L.phonics && L.letters && L.letters.length) {
-    body.appendChild(sectionTitle('音の練習： ' + L.letters.join(' ・ ')));
+    body.appendChild(sectionTitle(t('phonicsTitle', { letters: L.letters.join(' ・ ') })));
     const ph = document.createElement('div'); ph.className = 'phonics';
     ph.innerHTML = L.letters.map((ch, i) => '<div class="letter"><div class="letter-big">' + ch + '</div><div class="letter-ex">' + (L.phonics.examples[i] || '') + '</div></div>').join('');
     body.appendChild(ph);
-    body.appendChild(playBtn(L.phonics.audio, '🔊 おとを きく'));
+    body.appendChild(playBtn(L.phonics.audio, t('listenSound')));
   }
-  body.appendChild(sectionTitle('クイズ： 聞いて、絵を選ぼう'));
+  body.appendChild(sectionTitle(t('quizListenPic')));
   const quizWords = L.quizWords && L.quizWords.length ? L.quizWords : L.words.slice(0, 3).map(w => w.w);
   quizWords.forEach(w => {
     const q = document.createElement('div'); q.className = 'q-block';
-    q.appendChild(playBtn(wordAudio(w), '🔊 聞く'));
+    q.appendChild(playBtn(wordAudio(w), t('listen')));
     mcq(q, { options: quizWords.map(c => ({ img: wordImage(c), label: c })), answer: quizWords.indexOf(w), scoreKey: 'p2' });
     body.appendChild(q);
   });
@@ -321,7 +381,14 @@ function renderVocab(body) {
 function renderMatchGame(body) {
   const L = cur.lesson;
   const picMode = L.stage <= 2;
-  const pool = L.words.filter(wd => picMode || wd.jp);
+  const seenLabel = {};
+  const pool = L.words.filter(wd => {
+    if (!picMode && !wd.jp) return false;
+    const label = picMode ? wd.w : wd.jp;
+    if (seenLabel[label]) return false;
+    seenLabel[label] = 1;
+    return true;
+  });
   if (pool.length < 3) return;
   let picks = pool;
   if (pool.length > 8) { // cap at 8 pairs, evenly spaced through the lesson's words
@@ -329,12 +396,10 @@ function renderMatchGame(body) {
     const step = pool.length / 8;
     for (let i = 0; i < 8; i++) picks.push(pool[Math.floor(i * step)]);
   }
-  const seed = globalIndex(L) * 31 + 7;
-  body.appendChild(sectionTitle(picMode ? 'ゲーム： 絵を ことばに あわせよう' : 'ゲーム： 単語と 意味を あわせよう'));
+  const seed = globalIndex(L) * 31 + 7 + (cur.redoCount || 0) * 101;
+  body.appendChild(sectionTitle(t(picMode ? 'gamePicTitle' : 'gameWordTitle')));
   const hint = document.createElement('div'); hint.className = 'dd-hint';
-  hint.textContent = picMode
-    ? '絵を ドラッグして、合う ことばの 上に 置こう。タップしてから、置く場所を タップしても いいよ。'
-    : '単語をドラッグして、合う意味の上に置こう。タップして選んでから、置く場所をタップしてもよい。';
+  hint.textContent = t(picMode ? 'gamePicHint' : 'gameWordHint');
   body.appendChild(hint);
   const counter = document.createElement('div'); counter.className = 'dd-counter';
   body.appendChild(counter);
@@ -346,7 +411,7 @@ function renderMatchGame(body) {
     lab.textContent = picMode ? wd.w : wd.jp;
     s.appendChild(lab);
     const box = document.createElement('div'); box.className = 'dd-slot-box';
-    box.textContent = picMode ? 'ここに 絵を 置く' : 'ここに 単語を 置く';
+    box.textContent = t(picMode ? 'slotPic' : 'slotWord');
     s.appendChild(box);
     slots.appendChild(s); slotList.push(s);
   });
@@ -357,7 +422,7 @@ function renderMatchGame(body) {
   body.appendChild(finish);
   gateAdd();
   let done = 0, selected = null;
-  function updateCounter() { counter.textContent = 'できた： ' + done + ' / ' + picks.length; }
+  function updateCounter() { counter.textContent = t('gameDoneCount', { done: done, total: picks.length }); }
   updateCounter();
   function attempt(tile, slot) {
     if (!tile || !slot || tile.classList.contains('dd-done') || slot.classList.contains('dd-ok')) return;
@@ -369,8 +434,9 @@ function renderMatchGame(body) {
       if (selected === tile) selected = null;
       done++; updateCounter();
       play(wordAudio(tile.dataset.word));
-      if (done === picks.length) { finish.textContent = '🎉 ぜんぶ できた！ すごい！'; gateDone(); }
+      if (done === picks.length) { finish.textContent = t('gameFinish'); gateDone(); }
     } else {
+      cur.partMistakes = (cur.partMistakes || 0) + 1;
       tile.classList.add('dd-shake'); slot.classList.add('dd-shake');
       setTimeout(() => { tile.classList.remove('dd-shake'); slot.classList.remove('dd-shake'); }, 450);
     }
@@ -420,35 +486,35 @@ function renderMatchGame(body) {
 /* Part 3 — Listening (1 real exam item + 1 lesson drill) */
 function renderListening(body) {
   const L = cur.lesson, ex = L.exam;
-  body.appendChild(sectionTitle('本物の問題で練習！'));
+  body.appendChild(sectionTitle(t('realListeningTitle')));
   const src = document.createElement('div'); src.className = 'source-label';
-  src.textContent = '出典： ' + ex.source.label + '（本物の試験の問題です）';
+  src.textContent = t('sourceReal', { label: ex.source.label });
   body.appendChild(src);
-  if (ex.image) { const im = document.createElement('img'); im.className = 'exam-img'; im.src = ex.image; im.alt = 'しけんの え'; body.appendChild(im); }
+  if (ex.image) { const im = document.createElement('img'); im.className = 'exam-img'; im.src = ex.image; im.alt = t('examImgAlt'); body.appendChild(im); }
   const au = document.createElement('audio'); au.controls = true; au.src = ex.audio; au.className = 'exam-audio'; if (window.EikenRate) EikenRate.applyTo(au); body.appendChild(au);
-  if (ex.audioTts) { const tn = document.createElement('div'); tn.className = 'src-label'; tn.textContent = '※ この音声は、本物の試験問題のスクリプトを練習用に読み上げたTTS音声です（本番の音声ではありません）。'; body.appendChild(tn); }
-  const q = document.createElement('div'); q.className = 'q-text'; q.textContent = 'きいて、こたえを えらぼう。'; body.appendChild(q);
+  if (ex.audioTts) { const tn = document.createElement('div'); tn.className = 'src-label'; tn.textContent = t('ttsNote'); body.appendChild(tn); }
+  const q = document.createElement('div'); q.className = 'q-text'; q.textContent = t('listenChoose'); body.appendChild(q);
   mcq(body, { options: ex.options.map(o => ({ label: o })), answer: ex.answer, scoreKey: 'p3' });
   if (L.exam2) { // Stages 3-5: a second real exam item instead of a lesson drill
     const ex2 = L.exam2;
-    body.appendChild(sectionTitle('もう一つ： 本物の問題'));
+    body.appendChild(sectionTitle(t('anotherReal')));
     const src2 = document.createElement('div'); src2.className = 'source-label';
-    src2.textContent = '出典： ' + ex2.source.label + '（本物の試験の問題です）';
+    src2.textContent = t('sourceReal', { label: ex2.source.label });
     body.appendChild(src2);
-    if (ex2.image) { const im2 = document.createElement('img'); im2.className = 'exam-img'; im2.src = ex2.image; im2.alt = 'しけんの え'; body.appendChild(im2); }
+    if (ex2.image) { const im2 = document.createElement('img'); im2.className = 'exam-img'; im2.src = ex2.image; im2.alt = t('examImgAlt'); body.appendChild(im2); }
     const au2 = document.createElement('audio'); au2.controls = true; au2.src = ex2.audio; au2.className = 'exam-audio'; if (window.EikenRate) EikenRate.applyTo(au2); body.appendChild(au2);
-    const q2 = document.createElement('div'); q2.className = 'q-text'; q2.textContent = 'きいて、こたえを えらぼう。'; body.appendChild(q2);
+    const q2 = document.createElement('div'); q2.className = 'q-text'; q2.textContent = t('listenChoose'); body.appendChild(q2);
     mcq(body, { options: ex2.options.map(o => ({ label: o })), answer: ex2.answer, scoreKey: 'p3' });
     body.insertAdjacentHTML('beforeend', nextButton());
     bindNext();
     return;
   }
-  body.appendChild(sectionTitle('もう一つ： 聞いて、絵を選ぼう'));
+  body.appendChild(sectionTitle(t('anotherListenPic')));
   const dq = document.createElement('div'); dq.className = 'q-block';
-  dq.appendChild(playBtn(L.drill.audio, '🔊 聞く'));
+  dq.appendChild(playBtn(L.drill.audio, t('listen')));
   mcq(dq, { options: L.drill.choices.map(c => ({ img: wordImage(c), label: c })), answer: L.drill.choices.indexOf(L.drill.answer), scoreKey: 'p3' });
   body.appendChild(dq);
-  const note = document.createElement('div'); note.className = 'source-label sub'; note.textContent = '※ この もんだいは レッスン用に つくった れんしゅうです'; body.appendChild(note);
+  const note = document.createElement('div'); note.className = 'source-label sub'; note.textContent = t('drillNote'); body.appendChild(note);
   body.insertAdjacentHTML('beforeend', nextButton());
   bindNext();
 }
@@ -456,20 +522,20 @@ function renderListening(body) {
 /* Part 4 — Reading & pattern */
 function renderReading(body) {
   const L = cur.lesson, R = L.reading;
-  body.appendChild(sectionTitle('文型： ' + L.pattern));
+  body.appendChild(sectionTitle(t('patternTitle', { pattern: L.pattern })));
   const pat = document.createElement('div'); pat.className = 'pattern-banner'; pat.textContent = L.pattern; body.appendChild(pat);
-  body.appendChild(playBtn(L.patternAudio, '🔊 ぶんけいを きく'));
+  body.appendChild(playBtn(L.patternAudio, t('listenPattern')));
   if (R.source && R.source.type === 'exam-real' && R.source.labels) {
     const sl = document.createElement('div'); sl.className = 'source-label';
-    sl.textContent = '出典： ' + R.source.labels.join(' ／ ') + '（本物の試験の問題です）';
+    sl.textContent = t('sourceReal', { label: R.source.labels.join(' ／ ') });
     body.appendChild(sl);
   }
   if (R.text) {
-    body.appendChild(sectionTitle('読んでみよう'));
+    body.appendChild(sectionTitle(t('readTitle')));
     const rd = document.createElement('div'); rd.className = 'reading-text'; rd.textContent = R.text; body.appendChild(rd);
-    if (R.audio) body.appendChild(playBtn(R.audio, '🔊 よむのを きく'));
+    if (R.audio) body.appendChild(playBtn(R.audio, t('listenReading')));
   } else if (R.questions && R.questions.length) {
-    body.appendChild(sectionTitle('問題に答えよう'));
+    body.appendChild(sectionTitle(t('answerQuestions')));
   }
   R.questions.forEach(qq => {
     const q = document.createElement('div'); q.className = 'q-block';
@@ -478,13 +544,33 @@ function renderReading(body) {
     body.appendChild(q);
   });
   if (R.ordering && R.ordering.answer && R.ordering.answer.length > 1) {
-    body.appendChild(sectionTitle('並び替え： 言葉を並べて文を作ろう'));
+    body.appendChild(sectionTitle(t('orderingTitle')));
     const ord = document.createElement('div'); ord.className = 'ordering';
     const placed = document.createElement('div'); placed.className = 'placed';
     const bank = document.createElement('div'); bank.className = 'bank';
     let progress = 0, mistakes = 0, doneOrd = false;
     const sc = cur.scores.p4; sc.t++;
     gateAdd();
+    // After 2 mistakes, offer to reveal the answer (store APK 1.5): some
+    // orderings admit another grammatical order, so never get stuck here.
+    // Revealing completes the gate but fails the part (Redo required).
+    const revealBtn = document.createElement('button');
+    revealBtn.type = 'button'; revealBtn.className = 'reveal-btn';
+    revealBtn.textContent = t('revealAnswer');
+    revealBtn.style.display = 'none';
+    revealBtn.addEventListener('click', () => {
+      if (doneOrd) return;
+      doneOrd = true;
+      placed.innerHTML = '';
+      R.ordering.answer.forEach(tok => {
+        const sp = document.createElement('span'); sp.className = 'placed-tok'; sp.textContent = tok; placed.appendChild(sp);
+      });
+      placed.classList.add('complete');
+      Array.from(bank.children).forEach(x => { x.disabled = true; });
+      revealBtn.style.display = 'none';
+      cur.partMistakes = (cur.partMistakes || 0) + 1;
+      gateDone();
+    });
     R.ordering.tokens.forEach(tok => {
       const b = document.createElement('button'); b.className = 'tok-btn'; b.textContent = tok;
       b.addEventListener('click', () => {
@@ -493,12 +579,17 @@ function renderReading(body) {
           b.disabled = true; b.classList.add('used');
           const s = document.createElement('span'); s.className = 'placed-tok'; s.textContent = tok; placed.appendChild(s);
           progress++;
-          if (progress === R.ordering.answer.length) { doneOrd = true; if (mistakes === 0) sc.c++; placed.classList.add('complete'); gateDone(); }
-        } else { mistakes++; b.classList.add('shake'); setTimeout(() => b.classList.remove('shake'), 300); }
+          if (progress === R.ordering.answer.length) { doneOrd = true; if (mistakes === 0) sc.c++; placed.classList.add('complete'); revealBtn.style.display = 'none'; gateDone(); }
+        } else {
+          mistakes++;
+          cur.partMistakes = (cur.partMistakes || 0) + 1;
+          b.classList.add('shake'); setTimeout(() => b.classList.remove('shake'), 300);
+          if (mistakes >= 2) revealBtn.style.display = '';
+        }
       });
       bank.appendChild(b);
     });
-    ord.appendChild(placed); ord.appendChild(bank); body.appendChild(ord);
+    ord.appendChild(placed); ord.appendChild(bank); ord.appendChild(revealBtn); body.appendChild(ord);
   }
   body.insertAdjacentHTML('beforeend', nextButton());
   bindNext();
@@ -512,43 +603,41 @@ function renderWriting(body, L) {
   gateAdd();
   const wstate = { words: 0, self: false, counted: false };
   const wcheck = () => { if (!wstate.counted && wstate.words >= 3 && wstate.self) { wstate.counted = true; gateDone(); } };
-  body.appendChild(sectionTitle('ライティング： 本物の試験の問題'));
+  body.appendChild(sectionTitle(t('writingRealTitle')));
   const src = document.createElement('div'); src.className = 'source-label';
-  src.textContent = '出典： ' + W.source.label + '（本物の試験の問題です）';
+  src.textContent = t('sourceReal', { label: W.source.label });
   body.appendChild(src);
   const instr = document.createElement('p'); instr.className = 'lead';
   if (W.kind === 'email') {
     const from = document.createElement('div'); from.className = 'reading-text preserve'; from.textContent = W.from; body.appendChild(from);
-    instr.textContent = 'このメールに 返事を 書こう（' + W.words + '）。メールの中の 2つの質問に答えること。';
+    instr.textContent = t('emailInstr', { words: W.words });
   } else if (W.kind === 'summary') {
     const ps = document.createElement('div'); ps.className = 'reading-text preserve'; ps.textContent = W.passage; body.appendChild(ps);
-    instr.textContent = '上の 英文を 読んで、要約を 書こう（' + W.words + '）。自分の言葉でまとめること。';
+    instr.textContent = t('summaryInstr', { words: W.words });
   } else {
     const q = document.createElement('div'); q.className = 'q-text'; q.textContent = W.topic || W.question; body.appendChild(q);
-    if (W.points) { const pt = document.createElement('div'); pt.className = 'source-label'; pt.textContent = 'ポイント： ' + W.points.join(' ／ '); body.appendChild(pt); }
-    instr.textContent = W.kind === 'essay'
-      ? '賛成か反対かをはっきりさせて、理由と具体例を書こう（' + W.words + '）。'
-      : 'あなたの 意見と、理由を 2つ 書こう（' + W.words + '）。';
+    if (W.points) { const pt = document.createElement('div'); pt.className = 'source-label'; pt.textContent = t('pointsLabel', { points: W.points.join(' ／ ') }); body.appendChild(pt); }
+    instr.textContent = t(W.kind === 'essay' ? 'essayInstr' : 'opinionInstr', { words: W.words });
   }
   body.appendChild(instr);
   const ta = document.createElement('textarea'); ta.className = 'write-area'; ta.rows = 8;
-  ta.placeholder = 'ここに英語で書こう…';
+  ta.placeholder = t('writePlaceholder');
   body.appendChild(ta);
-  const wc = document.createElement('div'); wc.className = 'word-count'; wc.textContent = '0 語'; body.appendChild(wc);
-  ta.addEventListener('input', () => { const n = (ta.value.trim().match(/\S+/g) || []).filter(x => x.length).length; wc.textContent = (ta.value.trim() ? n : 0) + ' 語'; wstate.words = ta.value.trim() ? n : 0; wcheck(); });
-  const modelBtn = document.createElement('button'); modelBtn.className = 'model-btn'; modelBtn.textContent = 'モデルアンサーを見る（自己チェック用）';
+  const wc = document.createElement('div'); wc.className = 'word-count'; wc.textContent = t('wordCount', { n: 0 }); body.appendChild(wc);
+  ta.addEventListener('input', () => { const n = (ta.value.trim().match(/\S+/g) || []).filter(x => x.length).length; wc.textContent = t('wordCount', { n: ta.value.trim() ? n : 0 }); wstate.words = ta.value.trim() ? n : 0; wcheck(); });
+  const modelBtn = document.createElement('button'); modelBtn.className = 'model-btn'; modelBtn.textContent = t('modelBtn');
   body.appendChild(modelBtn);
   const modelWrap = document.createElement('div');
   body.appendChild(modelWrap);
   modelBtn.addEventListener('click', () => {
     if (modelWrap.childNodes.length) return;
-    const mt = document.createElement('div'); mt.className = 'sec-title'; mt.textContent = 'モデルアンサー（公式）'; modelWrap.appendChild(mt);
+    const mt = document.createElement('div'); mt.className = 'sec-title'; mt.textContent = t('modelOfficial'); modelWrap.appendChild(mt);
     const md = document.createElement('div'); md.className = 'reading-text preserve'; md.textContent = W.model; modelWrap.appendChild(md);
-    const note = document.createElement('div'); note.className = 'source-label'; note.textContent = '出典： ' + W.source.label + ' — 自分の文と比べて、セルフチェックしよう。'; modelWrap.appendChild(note);
+    const note = document.createElement('div'); note.className = 'source-label'; note.textContent = t('modelNoteReal', { label: W.source.label }); modelWrap.appendChild(note);
     const self = document.createElement('div'); self.className = 'self-check';
     const mk = (label, val) => { const b = document.createElement('button'); b.className = 'self-btn'; b.textContent = label;
       b.addEventListener('click', () => { cur.speakingSelf = val; $$('.self-btn', self).forEach(x => x.classList.remove('picked')); b.classList.add('picked'); wstate.self = true; wcheck(); }); return b; };
-    self.appendChild(mk('😄 出来た！', 'done')); self.appendChild(mk('😊 もう少し', 'retry'));
+    self.appendChild(mk(t('selfDone'), 'done')); self.appendChild(mk(t('selfRetry'), 'retry'));
     modelWrap.appendChild(self);
   });
 }
@@ -558,8 +647,8 @@ function renderSpeaking(body) {
   const L = cur.lesson;
   if (L.writing) { renderWriting(body, L); }
   else {
-  body.appendChild(sectionTitle('スピーキング： 真似して言ってみよう'));
-  body.appendChild(playBtn(L.dialogue.audio, '🔊 会話を聞く'));
+  body.appendChild(sectionTitle(t('speakingTitle')));
+  body.appendChild(playBtn(L.dialogue.audio, t('listenDialogue')));
   const dl = document.createElement('div'); dl.className = 'dialogue';
   dl.innerHTML = L.dialogue.lines.map(l => '<div class="dline"><span class="dwho">' + l.who + '</span> ' + l.text + '</div>').join('');
   body.appendChild(dl);
@@ -568,20 +657,20 @@ function renderSpeaking(body) {
   let selfCounted = false;
   const mk = (label, val) => { const b = document.createElement('button'); b.className = 'self-btn'; b.textContent = label;
     b.addEventListener('click', () => { cur.speakingSelf = val; $$('.self-btn', self).forEach(x => x.classList.remove('picked')); b.classList.add('picked'); if (!selfCounted) { selfCounted = true; gateDone(); } }); return b; };
-  self.appendChild(mk('😄 出来た！', 'done')); self.appendChild(mk('😊 もう少し', 'retry'));
+  self.appendChild(mk(t('selfDone'), 'done')); self.appendChild(mk(t('selfRetry'), 'retry'));
   body.appendChild(self);
   }
-  body.appendChild(sectionTitle('楽しいチェック（3問）'));
+  body.appendChild(sectionTitle(t('funCheckTitle')));
   L.funcheck.forEach(fc => {
     const q = document.createElement('div'); q.className = 'q-block';
     if (fc.kind === 'image-word') { const im = document.createElement('img'); im.className = 'fc-img'; im.src = wordImage(fc.image); im.alt = ''; q.appendChild(im); }
-    if (fc.kind === 'audio-image' || fc.kind === 'audio-text') q.appendChild(playBtn(fc.audio, '🔊 聞く'));
+    if (fc.kind === 'audio-image' || fc.kind === 'audio-text') q.appendChild(playBtn(fc.audio, t('listen')));
     if (fc.kind === 'text') { const t = document.createElement('div'); t.className = 'q-text'; t.textContent = fc.q; q.appendChild(t); }
     const isImg = fc.kind === 'audio-image';
     mcq(q, { options: fc.options.map(o => isImg ? { img: wordImage(o), label: o } : { label: o }), answer: fc.answer, scoreKey: 'p5' });
     body.appendChild(q);
   });
-  body.insertAdjacentHTML('beforeend', nextButton('終わり！ 星を見る ⭐'));
+  body.insertAdjacentHTML('beforeend', nextButton(t('finishNext')));
   bindNext();
 }
 
@@ -592,27 +681,51 @@ function finishLesson() {
   const seconds = Math.round((Date.now() - cur.startedAt) / 1000);
   const stars = cur.partsDone.filter(Boolean).length;
   const prog = loadProgress();
+  // Redoing a lesson must never lose the best result.
+  const prev = prog.lessons[L.key] || {};
+  const bestScore = (a, b) => {
+    if (!a) return b || null; if (!b) return a;
+    return (b.c > a.c || (b.c === a.c && b.t > a.t)) ? b : a;
+  };
+  const mergedScores = {};
+  ['p1', 'p2', 'p3', 'p4', 'p5'].forEach(k => {
+    mergedScores[k] = bestScore((prev.partScores || {})[k], cur.scores[k]);
+  });
+  const words = (prev.wordsLearned || []).slice();
+  L.words.forEach(w => { if (!words.includes(w.w)) words.push(w.w); });
   prog.lessons[L.key] = {
-    done: true, stage: L.stage, num: L.num, date: new Date().toISOString(), stars: stars, seconds: seconds,
-    partScores: cur.scores,
-    funCheck: { c: cur.scores.p5.c, t: cur.scores.p5.t },
+    done: true, stage: L.stage, num: L.num,
+    date: prev.date && prev.date < new Date().toISOString() ? prev.date : new Date().toISOString(),
+    stars: Math.max(prev.stars || 0, stars), seconds: Math.max(prev.seconds || 0, seconds),
+    partScores: mergedScores,
+    funCheck: bestScore(prev.funCheck, { c: cur.scores.p5.c, t: cur.scores.p5.t }),
     speakingSelf: cur.speakingSelf,
-    wordsLearned: L.words.map(w => w.w)
+    wordsLearned: words
   };
   saveProgress(prog);
   const body = $('#part-body');
   const meta = window.STAGE_META[L.stage];
-  const names = (meta && meta.partShort) || ['ウォームアップ', '単語', 'リスニング', 'リーディング', 'チェック'];
-  body.innerHTML = '<div class="finish"><div class="finish-title">🎉 レッスン' + L.num + ' クリア！</div>' +
+  const names = window.EikenI18n.partShort(L.stage);
+  body.innerHTML = '<div class="finish"><div class="finish-title">' + t('finishTitle', { num: L.num }) + '</div>' +
     '<div class="finish-stars">' + '★'.repeat(stars) + '☆'.repeat(5 - stars) + '</div>' +
-    names.map((n, i) => { const s = cur.scores['p' + (i + 1)]; return '<div class="finish-row">' + n + '： ' + s.c + ' / ' + s.t + ' 正解</div>'; }).join('') +
-    '<p class="lead">おうちの人に見せてね！</p>' +
-    '<button class="big-btn" id="home-btn">ホームに戻る</button></div>';
+    names.map((n, i) => { const s = cur.scores['p' + (i + 1)]; return '<div class="finish-row">' + n + '： ' + t('correctCount', { c: s.c, t: s.t }) + '</div>'; }).join('') +
+    '<p class="lead">' + t('showParent') + '</p>' +
+    '<button class="big-btn" id="home-btn">' + t('homeBtn') + '</button></div>';
   $('#home-btn').addEventListener('click', goHome);
   window.scrollTo(0, 0);
 }
 
+document.addEventListener('eiken-lang-changed', () => {
+  document.title = t('appTitle');
+  if (cur) {
+    $('#lesson-title').textContent = window.STAGE_META[cur.lesson.stage].sub + ' ' +
+      t('lessonTitle', { num: cur.lesson.num, topic: window.EikenI18n.topicFor(cur.lesson) });
+    renderPart();
+  } else renderHome();
+  if (window.renderLangPicker) window.renderLangPicker();
+});
 document.addEventListener('DOMContentLoaded', () => {
+  document.title = t('appTitle');
   renderHome();
   const backBtn = $('#back-home-btn');
   if (backBtn) backBtn.addEventListener('click', goHome);

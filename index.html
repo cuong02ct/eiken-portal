@@ -60,20 +60,20 @@ header{display:flex;align-items:center;justify-content:space-between}
 .g .g-exam{font-size:12px;font-weight:700;color:#1971c2}
 .g .g-exam.off{color:#adb5bd}
 </style></head><body><div class="wrap">
-<header><div class="logo">🌈 <ruby>英語<rt>えいご</rt></ruby><span>ポータル</span></div><a class="parent" href="lessons/parent.html">おうちの人用ページ →</a></header>
-<div class="hello"><ruby>今日<rt>きょう</rt></ruby>は どっちに する？</div>
-<div class="sub"><ruby>毎日<rt>まいにち</rt></ruby>のレッスンで<ruby>力<rt>ちから</rt></ruby>をつけて、<ruby>本番<rt>ほんばん</rt></ruby>の<ruby>問題<rt>もんだい</rt></ruby>で<ruby>確<rt>たし</rt></ruby>かめよう。</div>
+<header><div class="logo">🌈 <ruby>英語<rt>えいご</rt></ruby><span>ポータル</span></div><span style="display:flex;gap:8px;align-items:center"><select id="langSel" aria-label="Language" style="min-height:40px;border-radius:999px;border:3px solid #ffd166;background:#fff;font-weight:bold;padding:4px 10px"></select><a class="parent" href="lessons/parent.html" data-pk="parent">おうちの人用ページ →</a></span></header>
+<div class="hello" data-pk="hello"><ruby>今日<rt>きょう</rt></ruby>は どっちに する？</div>
+<div class="sub" data-pk="sub"><ruby>毎日<rt>まいにち</rt></ruby>のレッスンで<ruby>力<rt>ちから</rt></ruby>をつけて、<ruby>本番<rt>ほんばん</rt></ruby>の<ruby>問題<rt>もんだい</rt></ruby>で<ruby>確<rt>たし</rt></ruby>かめよう。</div>
 <div class="chips"><div class="chip">レッスン <b id="chipLessons">0 / 1,044</b> クリア</div><div class="chip"><ruby>試験<rt>しけん</rt></ruby> <b id="chipExams">0回</b> <ruby>受験<rt>じゅけん</rt></ruby></div><div class="chip">⭐ <ruby>星<rt>ほし</rt></ruby> <b id="chipStars">0</b> 個</div></div>
 <div class="xfer"><button class="xbtn" id="expBtn" type="button">⬇ <ruby>進捗<rt>しんちょく</rt></ruby>を<ruby>書<rt>か</rt></ruby>き<ruby>出<rt>だ</rt></ruby>す</button><label class="xbtn" for="impFile">⬆ <ruby>進捗<rt>しんちょく</rt></ruby>を<ruby>読<rt>よ</rt></ruby>み<ruby>込<rt>こ</rt></ruby>む</label><input type="file" id="impFile" accept=".json,application/json" hidden><span id="xmsg"></span></div>
 <div class="doors">
   <div class="door lesson"><div class="icon">📚</div><div class="en">Daily Lessons</div><h2><ruby>毎日<rt>まいにち</rt></ruby>レッスン</h2>
     <p>1日 25分の 5パートレッスン。<ruby>単語<rt>たんご</rt></ruby>・リスニング・リーディング・ライティングを ステージごとに 少しずつ。</p>
     <div class="meta"><span class="tag">ステージ0〜1級</span><span class="tag">1,044 レッスン</span><span class="tag">9,506 <ruby>単語<rt>たんご</rt></ruby></span></div>
-    <a class="btn lesson" href="lessons/index.html">レッスンを <ruby>始<rt>はじ</rt></ruby>める ▶</a></div>
+    <a class="btn lesson" href="lessons/index.html" data-pk="startLesson">レッスンを <ruby>始<rt>はじ</rt></ruby>める ▶</a></div>
   <div class="door exam"><div class="icon">📝</div><div class="en">Past Exams</div><h2><ruby>本番<rt>ほんばん</rt></ruby>・<ruby>過去問<rt>かこもん</rt></ruby></h2>
     <p><ruby>本物<rt>ほんもの</rt></ruby>の<ruby>試験問題<rt>しけんもんだい</rt></ruby>で<ruby>実力<rt>じつりょく</rt></ruby>チェック。タイマー<ruby>付<rt>つ</rt></ruby>き・<ruby>自動採点<rt>じどうさいてん</rt></ruby>、<ruby>詳<rt>くわ</rt></ruby>しい<ruby>解答付<rt>かいとうつ</rt></ruby>き。</p>
     <div class="meta"><span class="tag">5級〜1級（7級）</span><span class="tag">91 セット</span><span class="tag">公式＋cloudsemi</span></div>
-    <a class="btn exam" href="exam/index.html"><ruby>試験<rt>しけん</rt></ruby>を <ruby>受<rt>う</rt></ruby>ける ▶</a></div>
+    <a class="btn exam" href="exam/index.html" data-pk="startExam"><ruby>試験<rt>しけん</rt></ruby>を <ruby>受<rt>う</rt></ruby>ける ▶</a></div>
 </div>
 <div class="grades"><h3><ruby>級<rt>きゅう</rt></ruby>から <ruby>探<rt>さが</rt></ruby>す</h3><div class="grow">
   <div class="g"><a href="lessons/index.html">ステージ0<small><ruby>基礎<rt>きそ</rt></ruby>・フォニックス</small></a></div>
@@ -200,4 +200,27 @@ header{display:flex;align-items:center;justify-content:space-between}
 <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore-compat.js"></script>
 <script src="sync.js"></script>
+<script>
+(function(){
+  var LANGS=[['ja','日本語'],['vi','Tiếng Việt'],['ne','नेपाली'],['id','Bahasa Indonesia'],['zh','中文'],['ko','한국어'],['th','ไทย'],['pt-BR','Português (Brasil)']];
+  var T={
+   ja:{parent:'おうちの人用ページ →',hello:'今日は どっちに する？',sub:'毎日のレッスンで力をつけて、本番の問題で確かめよう。',startLesson:'レッスンを 始める ▶',startExam:'試験を 受ける ▶'},
+   vi:{parent:'Trang phụ huynh →',hello:'Hôm nay học gì nào?',sub:'Học bài mỗi ngày để giỏi lên, rồi kiểm tra bằng đề thật.',startLesson:'Bắt đầu bài học ▶',startExam:'Thi thử ▶'},
+   ne:{parent:'अभिभावक पृष्ठ →',hello:'आज के गर्ने?',sub:'दैनिक पाठले बलियो बनौं, वास्तविक प्रश्नले जाँचौं।',startLesson:'पाठ सुरु गर्नुहोस् ▶',startExam:'परीक्षा दिनुहोस् ▶'},
+   id:{parent:'Halaman orang tua →',hello:'Hari ini pilih yang mana?',sub:'Belajar setiap hari, lalu uji dengan soal asli.',startLesson:'Mulai pelajaran ▶',startExam:'Ikut ujian ▶'},
+   zh:{parent:'家长页面 →',hello:'今天学哪个？',sub:'每天上课进步，用真题检验。',startLesson:'开始课程 ▶',startExam:'参加考试 ▶'},
+   ko:{parent:'보호자 페이지 →',hello:'오늘은 무엇을 할까요?',sub:'매일 레슨으로 실력을 키우고 실제 문제로 확인해요.',startLesson:'레슨 시작 ▶',startExam:'시험 보기 ▶'},
+   th:{parent:'หน้าผู้ปกครอง →',hello:'วันนี้เลือกอะไรดี?',sub:'เรียนทุกวันให้เก่งขึ้น แล้วตรวจด้วยข้อสอบจริง',startLesson:'เริ่มบทเรียน ▶',startExam:'ทำข้อสอบ ▶'},
+   'pt-BR':{parent:'Página dos pais →',hello:'O que vamos fazer hoje?',sub:'Aprenda todo dia e confira com questões reais.',startLesson:'Começar lição ▶',startExam:'Fazer prova ▶'}};
+  var sel=document.getElementById('langSel');
+  LANGS.forEach(function(l){var o=document.createElement('option');o.value=l[0];o.textContent=l[1];sel.appendChild(o);});
+  var cur='ja'; try{cur=localStorage.getItem('eikenUiLang.v1')||'ja';}catch(e){}
+  if(!T[cur])cur='ja';
+  function apply(code){cur=code;sel.value=code;try{localStorage.setItem('eikenUiLang.v1',code);}catch(e){}
+    document.querySelectorAll('[data-pk]').forEach(function(el){var v=T[code][el.dataset.pk];if(v)el.textContent=v;});
+    document.documentElement.lang=code;}
+  sel.addEventListener('change',function(){apply(sel.value);});
+  apply(cur);
+})();
+</script>
 </body></html>
