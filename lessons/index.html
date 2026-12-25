@@ -5,23 +5,72 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>毎日英語レッスン — ステージ0〜8（英検 全級対応）</title>
 <style>
+  :root { --ink:#6b4423; --ink-soft:#9a7350; --card:#fffdf6; --cream:#fff7e8; --line:#f0dcc0;
+    --orange1:#ff9d5c; --orange2:#f2762e; --orange-dark:#d95f1e; --mint:#dff5e7; --lavender:#ece7ff;
+    --sky:#dff1ff; --peach:#ffe7d6; --yellow:#fff3bf; --green:#58b879; }
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif; background: #fff7e6; color: #333; }
-  .wrap { max-width: 760px; margin: 0 auto; padding: 16px 14px 60px; }
-  h1 { text-align: center; color: #e67e22; font-size: 30px; margin: 10px 0 2px; }
-  .stage-badge { text-align: center; font-size: 16px; color: #888; margin-bottom: 6px; }
-  #stage-tabs { display: flex; gap: 10px; margin: 12px 0 4px; flex-wrap: wrap; }
-  .stage-tab { flex: 1 1 30%; background: #fff; border: 3px solid #ffe1a8; border-radius: 16px; padding: 10px 6px; font-size: 19px; font-weight: bold; color: #555; cursor: pointer; display: flex; flex-direction: column; gap: 2px; align-items: center; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; color: var(--ink);
+    font-family: "Hiragino Maru Gothic ProN", "Yu Gothic UI", "Hiragino Sans", "Noto Sans JP", "Noto Sans KR", "Noto Sans SC", "Noto Sans Thai", "Noto Sans Devanagari", system-ui, sans-serif;
+    background:
+      radial-gradient(circle at 12% 8%, rgba(255,205,120,.35) 0 5px, transparent 6px),
+      radial-gradient(circle at 88% 16%, rgba(190,170,255,.28) 0 4px, transparent 5px),
+      radial-gradient(circle at 76% 72%, rgba(150,220,190,.25) 0 5px, transparent 6px),
+      linear-gradient(180deg, #fffaf0, var(--cream));
+    background-attachment: fixed; }
+  button { font: inherit; color: inherit; }
+  button:focus-visible, a:focus-visible, textarea:focus-visible { outline: 3px solid var(--orange1); outline-offset: 2px; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 14px 16px 56px; }
+  /* Compact sticky topbar (same as APK; portal keeps language + Portal button right) */
+  .topbar { position: sticky; top: 10px; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px;
+    background: rgba(255,253,246,.97); border: 3px solid var(--line); border-radius: 24px; padding: 8px 14px;
+    box-shadow: 0 10px 26px rgba(160,105,45,.12); margin-bottom: 14px; }
+  .topbar img { width: 44px; height: 44px; flex: 0 0 44px; object-fit: cover; border-radius: 14px; border: 2px solid #f3dfc5; }
+  .topbar h1 { font-size: 19px; line-height: 1.2; margin: 0 auto 0 0; letter-spacing: .02em; }
+  .topbar nav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: flex-end; }
+  .pill-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 9px 16px;
+    border-radius: 999px; font-size: 14.5px; font-weight: 900; text-decoration: none; white-space: nowrap;
+    color: #fff; background: linear-gradient(135deg, var(--orange1), var(--orange2));
+    border: 2px solid rgba(255,255,255,.75); box-shadow: 0 5px 12px rgba(242,118,46,.28); cursor: pointer; }
+  .pill-btn:active { transform: translateY(2px); box-shadow: 0 2px 6px rgba(242,118,46,.28); }
+  .pill-btn.menu-btn { color: var(--orange-dark); background: var(--card); border-color: #f0c98f; box-shadow: 0 3px 0 #ecd28a; }
+  .pill-btn.portal-btn { color: #1971c2; background: #e7f5ff; border-color: #a5d8ff; box-shadow: 0 3px 0 #a5d8ff; }
+  /* Level-select menu: grade cards (same as APK) */
+  #stage-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .stage-tab { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 44px;
+    padding: 12px 10px 11px; border: 3px solid var(--line); border-radius: 22px; background: var(--card);
+    cursor: pointer; text-align: center; box-shadow: 0 4px 0 rgba(216,183,140,.55);
+    transition: transform .12s, border-color .12s, box-shadow .12s; }
+  .stage-tab:nth-child(5n+1) { background: linear-gradient(180deg, var(--card), var(--mint)); }
+  .stage-tab:nth-child(5n+2) { background: linear-gradient(180deg, var(--card), var(--lavender)); }
+  .stage-tab:nth-child(5n+3) { background: linear-gradient(180deg, var(--card), var(--sky)); }
+  .stage-tab:nth-child(5n+4) { background: linear-gradient(180deg, var(--card), var(--peach)); }
+  .stage-tab:nth-child(5n+5) { background: linear-gradient(180deg, var(--card), var(--yellow)); }
+  .stage-tab:hover { transform: translateY(-1px); }
+  .st-grade { font-size: 21px; font-weight: 900; line-height: 1.25; overflow-wrap: anywhere; }
+  .st-cat { width: 78px; height: 78px; margin-bottom: 2px; }
+  .stage-tab.active .st-grade { color: var(--orange-dark); }
+  .st-sub { font-size: 13px; font-weight: 700; color: var(--ink-soft); }
+  .st-prog { font-size: 13px; font-weight: 800; color: #3f8f5f; }
+  .st-stars { font-size: 13px; font-weight: 800; color: #e8a13a; }
+  .st-bar { width: 100%; height: 9px; margin-top: 5px; background: rgba(255,255,255,.85);
+    border: 2px solid var(--line); border-radius: 999px; overflow: hidden; }
+  .st-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--orange1), var(--orange2)); }
+  #home-progress, #menu-progress { margin: 14px 2px 12px; padding: 8px 14px; background: var(--card);
+    border: 2px solid var(--line); border-radius: 999px; font-size: 15px; font-weight: 800; text-align: center; }
+  #menu-progress { margin-top: 0; }
+  .week-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  .lc-badge { display: inline-block; padding: 3px 14px; border-radius: 999px; font-size: 15px; font-weight: 900;
+    color: #fff; background: linear-gradient(135deg, var(--orange1), var(--orange2)); box-shadow: 0 3px 0 #d95f1e; }
+  .lesson-card.done .lc-badge { background: linear-gradient(135deg, #57c97e, #2f9e57); box-shadow: 0 3px 0 #1e6b3c; }
+  .lesson-card.locked .lc-badge { background: #b8a888; box-shadow: 0 3px 0 #97865f; font-size: 13.5px; }
+  .menu-links { margin-top: 18px; }
   .write-area { width: 100%; min-height: 150px; font-size: 17px; line-height: 1.6; padding: 12px 14px; border-radius: 12px; border: 2px solid #ced4da; font-family: inherit; background: #fff; }
   .preserve { white-space: pre-wrap; }
   .word-count { color: #888; font-size: 14px; margin: 6px 0 2px; text-align: right; }
   .model-btn { background: #2d6a4f; color: #fff; border: none; border-radius: 999px; font-size: 17px; padding: 10px 22px; cursor: pointer; margin: 10px 0; box-shadow: 0 3px 0 #1e4634; }
   .stage-tab.active { border-color: #ff922b; background: #fff4e0; color: #d9730d; box-shadow: 0 3px 0 #f0c75e; }
-  .stage-tab.locked { opacity: .55; cursor: default; }
-  .stage-tab .st-sub { font-size: 12px; font-weight: normal; color: #999; }
-  .stage-tab .st-prog { font-size: 12px; font-weight: normal; color: #27ae60; }
   .week-head { font-size: 18px; font-weight: bold; color: #2d6a4f; margin: 22px 0 4px; border-bottom: 3px dotted #b2d8b2; padding-bottom: 4px; }
-  #home-progress { text-align: center; font-size: 18px; font-weight: bold; color: #27ae60; margin: 10px 0 16px; }
   .lesson-card { background: #fff; border: 4px solid #ffd166; border-radius: 20px; padding: 16px 18px; margin: 12px 0; cursor: pointer; box-shadow: 0 3px 0 #f0c75e; }
   .lesson-card.done { border-color: #7ed957; box-shadow: 0 3px 0 #58b737; }
   .lesson-card.locked { opacity: .55; cursor: default; border-color: #ddd; box-shadow: none; }
@@ -117,15 +166,27 @@
   .finish-stars { font-size: 40px; color: #f39c12; margin: 8px 0; }
   .finish-row { font-size: 18px; margin: 4px 0; }
   @media (max-width: 560px) { .word-grid { grid-template-columns: repeat(2, 1fr); } .dd-slots { grid-template-columns: repeat(2, 1fr); } .dd-tray { grid-template-columns: repeat(3, 1fr); } }
-  @media (min-width: 601px) and (max-width: 1024px) {
-    .wrap { padding: 18px 20px 60px; }
-    .stage-tab { flex: 1 1 22%; }
+  @media (min-width: 1024px) { .week-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 681px) and (max-width: 1023px) {
+    .wrap { max-width: 800px; padding: 14px 18px 52px; }
+    .st-grade { font-size: 19px; }
   }
   @media (max-width: 600px) {
-    .wrap { padding: 12px 10px 48px; }
-    h1 { font-size: 25px; }
-    .stage-badge { font-size: 13.5px; }
-    .stage-tab { flex: 1 1 44%; font-size: 17px; padding: 9px 4px; }
+    .wrap { padding: 10px 10px 44px; }
+    .topbar { top: 8px; gap: 7px 10px; padding: 8px 10px; border-radius: 20px; margin-bottom: 11px; }
+    .topbar h1 { font-size: 17px; }
+    .topbar nav { width: 100%; }
+    .topbar nav .lang-picker { flex: 1; }
+    .topbar nav .lang-btn { width: 100%; }
+    .topbar nav .pill-btn, .topbar nav .lang-btn { flex: 1; min-width: 0; padding: 9px 2px; font-size: 12px; white-space: normal; line-height: 1.25; text-align: center; }
+    #stage-tabs { gap: 8px; }
+    .stage-tab { padding: 9px 5px 8px; border-radius: 18px; border-width: 2.5px; }
+    .st-grade { font-size: 15px; min-height: 2.5em; display: flex; align-items: center; }
+    .st-sub { font-size: 11.5px; }
+    .st-prog, .st-stars { font-size: 11.5px; }
+    .st-bar { height: 8px; }
+    .st-cat { width: 62px; height: 62px; }
+    #home-progress, #menu-progress { font-size: 13.5px; padding: 7px 10px; border-radius: 18px; }
     .lc-title { font-size: 20px; }
     .lesson-card { padding: 13px 14px; }
     #lesson-title { font-size: 20px; }
@@ -282,27 +343,40 @@
   .lc-body { flex: 1; min-width: 0; }
   .lang-bar { display: flex; justify-content: flex-end; gap: 8px; align-items: center; flex-wrap: wrap; }
   .lang-picker { position: relative; }
-  .lang-btn { background:#fff; border:3px solid #ffd166; border-radius:999px; padding:6px 16px; font-size:15px; font-weight:bold; color:#b97e0c; cursor:pointer; }
+  .lang-btn { background:#fff; border:3px solid #ffd166; border-radius:999px; min-height:44px; padding:9px 16px; font-size:14.5px; font-weight:900; color:#b97e0c; cursor:pointer; }
   .lang-menu { position:absolute; right:0; top:calc(100% + 6px); background:#fff; border:3px solid #ffe1a8; border-radius:16px; padding:8px; display:grid; grid-template-columns:1fr 1fr; gap:6px; z-index:50; box-shadow:0 8px 24px rgba(0,0,0,.15); min-width:280px; }
   .lang-opt { min-height:44px; border-radius:12px; border:3px solid #f0dcc0; background:#fff; font-size:15px; font-weight:bold; cursor:pointer; padding:6px 10px; }
   .lang-opt.active { border-color:#f2762e; background:#fff3e2; color:#d95f1e; }
 
+  @media (prefers-reduced-motion: reduce) {
+    .stage-tab, .lesson-card { transition: none; }
+    .lc-cat, .st-cat, .cat-wrap .f1, .cat-wrap .f2 { animation: none !important; }
+    .stage-tab:hover, .lesson-card:hover { transform: none; }
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div id="home">
-    <div class="home-top lang-bar">
+  <header class="topbar">
+    <img src="assets/icon-128.png" alt="">
+    <h1 id="app-title" data-i18n="appTitle">毎日英語レッスン</h1>
+    <nav>
+      <button id="back-menu-btn" class="pill-btn menu-btn" type="button" style="display:none" data-i18n="backMenu">← メニューに戻る</button>
       <span class="lang-picker"><button type="button" class="lang-btn" id="lang-btn" data-i18n="languageTitle">言語</button><span class="lang-menu" id="lang-menu" style="display:none"></span></span>
-      <a class="portal-link runner-portal" href="../index.html" data-i18n="portalBack">← ポータルへ</a>
-    </div>
-    <h1>🌈 <ruby>毎日<rt>まいにち</rt></ruby><ruby>英語<rt>えいご</rt></ruby>レッスン</h1>
-    <div class="stage-badge" data-i18n="stageBadge">ステージ0（70）・1 英検5級（40）・2 英検4級（100）・3 英検3級（115）・4 英検準2級（152）・5 英検準2級プラス（15）・6 英検2級（267）・7 英検準1級（62）・8 英検1級（223）— 全部で 1,044 レッスン</div>
+      <a class="pill-btn portal-btn" href="../index.html" data-i18n="portalBack">← ポータルへ</a>
+    </nav>
+  </header>
+  <div id="menu">
+    <div id="menu-progress"></div>
     <div id="stage-tabs"></div>
+    <div class="menu-links">
+      <a class="parent-link" href="parent.html" data-i18n="parentLink">おうちの人用ページ（ベトナム語）はこちら</a>
+      <a class="parent-link" href="7esl-practice.html" data-i18n="eslLink">7ESLモック追加練習（スピーキング・ライティング／出典：7ESL）はこちら</a>
+    </div>
+  </div>
+  <div id="home" style="display:none">
     <div id="home-progress"></div>
     <div id="lesson-list"></div>
-    <a class="parent-link" href="parent.html" data-i18n="parentLink">おうちの人用ページ（ベトナム語）はこちら</a>
-    <a class="parent-link" href="7esl-practice.html" data-i18n="eslLink">7ESLモック追加練習（スピーキング・ライティング／出典：7ESL）はこちら</a>
   </div>
   <div id="runner" style="display:none">
     <div class="runner-top">
@@ -316,7 +390,7 @@
 <script src="data.js"></script>
 <script src="i18n.js?v=20261225"></script>
 <script src="audio-rate.js"></script>
-<script src="app.js?v=20261225-mastery"></script>
+<script src="app.js?v=20261225-menu"></script>
 <script>
 window.renderLangPicker = function () {
   var menu = document.getElementById('lang-menu'); if (!menu || !window.EikenI18n) return;

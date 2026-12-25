@@ -75,30 +75,54 @@ function catHTML(stage, cls, delay) {
     '<img class="f2" src="' + pose.src2 + '" alt="" style="animation-delay:' + delay + 's"></span>';
 }
 
-/* ---------- Home ---------- */
-let homeStage = null; // currently displayed stage tab
+/* ---------- Home: menu page + lesson list page (same as APK) ---------- */
+let homeStage = null; // currently displayed stage
+let homeView = 'menu'; // 'menu' (level select) | 'lessons' (lesson list)
 function defaultHomeStage(prog) {
   for (const m of window.STAGE_META) if (!stageComplete(prog, m.stage)) return m.stage;
   return window.STAGE_META[window.STAGE_META.length - 1].stage;
 }
 function renderHome() {
   const prog = loadProgress();
-  const home = $('#home'), runner = $('#runner');
-  home.style.display = ''; runner.style.display = 'none';
+  const menu = $('#menu'), home = $('#home'), runner = $('#runner');
+  runner.style.display = 'none';
   if (homeStage === null) homeStage = defaultHomeStage(prog);
-  // stage tabs
+  if (homeView === 'menu') {
+    menu.style.display = ''; home.style.display = 'none';
+    $('#back-menu-btn').style.display = 'none';
+    renderMenu(prog);
+  } else {
+    menu.style.display = 'none'; home.style.display = '';
+    $('#back-menu-btn').style.display = '';
+    renderLessonList(prog);
+  }
+}
+function renderMenu(prog) {
+  const totalDone = window.LESSONS.filter(L => isDone(prog, L)).length;
+  const totalStars = window.LESSONS.reduce((sum, L) => sum + ((prog.lessons[L.key] || {}).stars || 0), 0);
+  $('#menu-progress').textContent = t('menuProgress', { done: totalDone, total: window.LESSONS.length, stars: totalStars });
   const tabs = $('#stage-tabs'); tabs.innerHTML = '';
   window.STAGE_META.forEach(m => {
-    // All stage tabs are always open (user decision 2026-12-03): learners may
+    // All stages are always open (user decision 2026-12-03): learners may
     // start any grade without finishing the previous stage.
-    const doneN = stageLessons(m.stage).filter(L => isDone(prog, L)).length;
+    const sAll = stageLessons(m.stage);
+    const doneN = sAll.filter(L => isDone(prog, L)).length;
+    const starN = sAll.reduce((sum, L) => sum + ((prog.lessons[L.key] || {}).stars || 0), 0);
+    const pct = sAll.length ? Math.round(doneN / sAll.length * 100) : 0;
     const b = document.createElement('button');
+    b.type = 'button';
     b.className = 'stage-tab' + (m.stage === homeStage ? ' active' : '');
-    b.innerHTML = m.sub + '<span class="st-sub">' + t('gradeSub')[m.stage] + '</span>' +
-      '<span class="st-prog">' + t('clearCount', { done: doneN, total: stageLessons(m.stage).length }) + '</span>';
-    b.addEventListener('click', () => { homeStage = m.stage; renderHome(); });
+    b.innerHTML = catHTML(m.stage, 'st-cat', m.stage * 0.2) +
+      '<span class="st-grade">' + m.sub + '</span>' +
+      '<span class="st-sub">' + t('gradeSub')[m.stage] + '</span>' +
+      '<span class="st-prog">' + t('clearCount', { done: doneN, total: sAll.length }) + '</span>' +
+      '<span class="st-stars">★ ' + starN + '</span>' +
+      '<span class="st-bar"><span class="st-fill" style="display:block;width:' + pct + '%"></span></span>';
+    b.addEventListener('click', () => { homeStage = m.stage; homeView = 'lessons'; renderHome(); window.scrollTo(0, 0); });
     tabs.appendChild(b);
   });
+}
+function renderLessonList(prog) {
   const meta = window.STAGE_META[homeStage];
   const sLessons = stageLessons(homeStage);
   const doneCount = sLessons.filter(L => isDone(prog, L)).length;
@@ -107,15 +131,17 @@ function renderHome() {
   const list = $('#lesson-list'); list.innerHTML = '';
   const weeks = {};
   sLessons.forEach(L => { (weeks[L.week] = weeks[L.week] || []).push(L); });
-  Object.keys(weeks).sort((a, b) => a - b).forEach(wk => {
+  Object.keys(weeks).sort((x, y) => x - y).forEach(wk => {
     const h = document.createElement('div'); h.className = 'week-head';
     h.textContent = t('weekHead', { week: wk, from: weeks[wk][0].num, to: weeks[wk][weeks[wk].length - 1].num });
     list.appendChild(h);
+    const grid = document.createElement('div'); grid.className = 'week-grid';
+    list.appendChild(grid);
     weeks[wk].forEach(L => {
       const rec = prog.lessons[L.key];
       const unlocked = isUnlocked(prog, L);
-      const card = document.createElement('div');
       const done = !!(rec && rec.done);
+      const card = document.createElement('div');
       card.className = 'lesson-card' + (done ? ' done' : '') + (!unlocked ? ' locked' : (!done ? ' next' : ''));
       const starN = Math.min(5, Math.max(0, (rec && rec.stars) || 0));
       const stars = done ? '★'.repeat(starN) + '☆'.repeat(5 - starN) : '';
@@ -127,7 +153,7 @@ function renderHome() {
         '<div class="lc-stars">' + (done ? stars + ' <span class="lc-badge">' + t('badgeClear') + '</span>' : (!unlocked ? '<span class="lc-badge">' + t('badgeLocked') + '</span>' : '<span class="lc-badge">' + t('badgeStart') + '</span>')) + '</div>' +
         '</div>';
       if (unlocked) card.addEventListener('click', () => startLesson(L.key));
-      list.appendChild(card);
+      grid.appendChild(card);
     });
   });
 }
@@ -139,6 +165,7 @@ function goHome() {
   stopAudio();
   if (cur && cur.timerInt) clearInterval(cur.timerInt);
   cur = null;
+  homeView = 'lessons'; // back to this stage's lesson list
   renderHome();
   window.scrollTo(0, 0);
 }
@@ -147,6 +174,8 @@ function startLesson(key) {
   cur = { lesson: L, part: 0, scores: { p1: { c: 0, t: 0 }, p2: { c: 0, t: 0 }, p3: { c: 0, t: 0 }, p4: { c: 0, t: 0 }, p5: { c: 0, t: 0 } },
           startedAt: Date.now(), speakingSelf: null, redoCount: 0, partMistakes: 0, partsDone: [false, false, false, false, false] };
   homeStage = L.stage;
+  $('#menu').style.display = 'none';
+  $('#back-menu-btn').style.display = 'none';
   $('#home').style.display = 'none';
   const runner = $('#runner'); runner.style.display = '';
   $('#lesson-title').textContent = window.STAGE_META[L.stage].sub + ' ' + t('lessonTitle', { num: L.num, topic: window.EikenI18n.topicFor(L) });
@@ -729,4 +758,6 @@ document.addEventListener('DOMContentLoaded', () => {
   renderHome();
   const backBtn = $('#back-home-btn');
   if (backBtn) backBtn.addEventListener('click', goHome);
+  const menuBtn = $('#back-menu-btn');
+  if (menuBtn) menuBtn.addEventListener('click', () => { homeView = 'menu'; renderHome(); window.scrollTo(0, 0); });
 });
