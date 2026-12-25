@@ -869,6 +869,52 @@
     if (S[code]) Object.assign(S[code], PORTAL_EXTRA[code]);
   });
 
+
+  /* Grade names + content-string localization (2026-12-25): reading
+     question prompts/options and dialogue speaker names stored in
+     Japanese in data.js are translated in content-i18n.js
+     (window.CONTENT_I18N: jpString -> {vi,ne,id,zh,ko,th,pt-BR}). */
+  var GRADE_NAME = {
+    ja: ['Foundation','英検5級','英検4級','英検3級','英検準2級','英検準2級プラス','英検2級','英検準1級','英検1級'],
+    vi: ['Foundation','Eiken 5','Eiken 4','Eiken 3','Eiken Pre-2','Eiken Pre-2 Plus','Eiken 2','Eiken Pre-1','Eiken 1'],
+    ne: ['Foundation','Eiken 5','Eiken 4','Eiken 3','Eiken Pre-2','Eiken Pre-2 Plus','Eiken 2','Eiken Pre-1','Eiken 1'],
+    id: ['Foundation','Eiken 5','Eiken 4','Eiken 3','Eiken Pre-2','Eiken Pre-2 Plus','Eiken 2','Eiken Pre-1','Eiken 1'],
+    zh: ['Foundation','英检5级','英检4级','英检3级','英检准2级','英检准2级Plus','英检2级','英检准1级','英检1级'],
+    ko: ['Foundation','에이켄 5급','에이켄 4급','에이켄 3급','에이켄 준2급','에이켄 준2급 플러스','에이켄 2급','에이켄 준1급','에이켄 1급'],
+    th: ['Foundation','Eiken 5','Eiken 4','Eiken 3','Eiken Pre-2','Eiken Pre-2 Plus','Eiken 2','Eiken Pre-1','Eiken 1'],
+    'pt-BR': ['Foundation','Eiken 5','Eiken 4','Eiken 3','Eiken Pre-2','Eiken Pre-2 Plus','Eiken 2','Eiken Pre-1','Eiken 1']
+  };
+  var SOURCE_WORDS = {
+    vi: [['出典：','Nguồn: '],['年度',''],['第','kỳ '],['回',''],['級',''],['準','Pre-'],['プラス',' Plus'],['英検','Eiken ']],
+    ne: [['出典：','स्रोत: '],['年度',''],['第','सत्र '],['回',''],['級',''],['準','Pre-'],['プラス',' Plus'],['英検','Eiken ']],
+    id: [['出典：','Sumber: '],['年度',''],['第','sesi '],['回',''],['級',''],['準','Pre-'],['プラス',' Plus'],['英検','Eiken ']],
+    zh: [['出典：','出处：'],['英検','英检'],['準','准'],['プラス','Plus']],
+    ko: [['出典：','출처: '],['年度','년도'],['第','제'],['回','회'],['級','급'],['準','준'],['プラス',' 플러스'],['英検','에이켄 ']],
+    th: [['出典：','ที่มา: '],['年度',''],['第','รอบที่ '],['回',''],['級',''],['準','Pre-'],['プラス',' Plus'],['英検','Eiken ']],
+    'pt-BR': [['出典：','Fonte: '],['年度',''],['第','sessão '],['回',''],['級',''],['準','Pre-'],['プラス',' Plus'],['英検','Eiken ']]
+  };
+  function gradeName(stage) { return (GRADE_NAME[current] || GRADE_NAME.ja)[stage] || ''; }
+  function contentFor(str) {
+    if (current === 'ja' || typeof str !== 'string') return str;
+    var d = window.CONTENT_I18N || {};
+    if (d[str] && d[str][current]) { var tr = d[str][current]; return (current === 'zh' || current === 'ko') ? tr : tr.split('・').join(', '); }
+    return str;
+  }
+  function sourceLabelFor(label) {
+    if (current === 'ja' || typeof label !== 'string') return label;
+    var out = label;
+    (SOURCE_WORDS[current] || []).forEach(function (p) { out = out.split(p[0]).join(p[1]); });
+    return out.replace(/\s+/g, ' ').trim();
+  }
+  function wordsFor(words) {
+    if (current === 'ja') return words;
+    return String(words).replace(/語/g, ' ' + t('wordCount', { n: '' }).trim());
+  }
+  function patternFor(pattern) {
+    if (current === 'ja') return pattern;
+    return String(pattern).replace(/人/g, 'someone');
+  }
+
   function t(key, vars) {
     var s = (S[current] && S[current][key]) || S.ja[key] || key;
     if (typeof s !== 'string') return s;
@@ -929,7 +975,9 @@
     getLang: function () { return current; },
     setLang: setLang, t: t, applyStatic: applyStatic,
     glossFor: glossFor, topicFor: topicFor, weekdayFor: weekdayFor,
-    partNames: partNames, partShort: partShort
+    partNames: partNames, partShort: partShort,
+    gradeName: gradeName, contentFor: contentFor,
+    sourceLabelFor: sourceLabelFor, wordsFor: wordsFor, patternFor: patternFor
   };
   window.t = t;
   if (document.readyState === 'loading') {

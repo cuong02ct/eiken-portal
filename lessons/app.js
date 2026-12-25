@@ -113,7 +113,7 @@ function renderMenu(prog) {
     b.type = 'button';
     b.className = 'stage-tab' + (m.stage === homeStage ? ' active' : '');
     b.innerHTML = catHTML(m.stage, 'st-cat', m.stage * 0.2) +
-      '<span class="st-grade">' + m.sub + '</span>' +
+      '<span class="st-grade">' + window.EikenI18n.gradeName(m.stage) + '</span>' +
       '<span class="st-sub">' + t('gradeSub')[m.stage] + '</span>' +
       '<span class="st-prog">' + t('clearCount', { done: doneN, total: sAll.length }) + '</span>' +
       '<span class="st-stars">★ ' + starN + '</span>' +
@@ -126,7 +126,7 @@ function renderLessonList(prog) {
   const meta = window.STAGE_META[homeStage];
   const sLessons = stageLessons(homeStage);
   const doneCount = sLessons.filter(L => isDone(prog, L)).length;
-  $('#home-progress').textContent = t('homeProgress', { grade: meta.sub, done: doneCount, total: sLessons.length, allDone: window.LESSONS.filter(L => isDone(prog, L)).length, allTotal: window.LESSONS.length });
+  $('#home-progress').textContent = t('homeProgress', { grade: window.EikenI18n.gradeName(homeStage), done: doneCount, total: sLessons.length, allDone: window.LESSONS.filter(L => isDone(prog, L)).length, allTotal: window.LESSONS.length });
   // week groups
   const list = $('#lesson-list'); list.innerHTML = '';
   const weeks = {};
@@ -178,7 +178,7 @@ function startLesson(key) {
   $('#back-menu-btn').style.display = 'none';
   $('#home').style.display = 'none';
   const runner = $('#runner'); runner.style.display = '';
-  $('#lesson-title').textContent = window.STAGE_META[L.stage].sub + ' ' + t('lessonTitle', { num: L.num, topic: window.EikenI18n.topicFor(L) });
+  $('#lesson-title').textContent = window.EikenI18n.gradeName(L.stage) + ' ' + t('lessonTitle', { num: L.num, topic: window.EikenI18n.topicFor(L) });
   clearInterval(cur.timerInt);
   cur.timerInt = setInterval(updateTimer, 1000);
   renderPart();
@@ -342,8 +342,8 @@ function renderWarmup(body) {
     body.appendChild(sectionTitle(t('warmHelloTitle')));
     const p = document.createElement('p'); p.className = 'lead'; p.textContent = t('warmHelloLead'); body.appendChild(p);
     body.appendChild(playBtn(L.warmup.audio, t('listenGreeting')));
-    const q = document.createElement('div'); q.className = 'q-text'; q.textContent = L.warmup.question.q; body.appendChild(q);
-    mcq(body, { options: L.warmup.question.options.map(o => ({ label: o })), answer: L.warmup.question.answer, scoreKey: 'p1' });
+    const q = document.createElement('div'); q.className = 'q-text'; q.textContent = window.EikenI18n.contentFor(L.warmup.question.q); body.appendChild(q);
+    mcq(body, { options: L.warmup.question.options.map(o => ({ label: window.EikenI18n.contentFor(o) })), answer: L.warmup.question.answer, scoreKey: 'p1' });
   } else {
     body.appendChild(sectionTitle(t('warmRecallTitle')));
     const gidx = globalIndex(L);
@@ -517,7 +517,7 @@ function renderListening(body) {
   const L = cur.lesson, ex = L.exam;
   body.appendChild(sectionTitle(t('realListeningTitle')));
   const src = document.createElement('div'); src.className = 'source-label';
-  src.textContent = t('sourceReal', { label: ex.source.label });
+  src.textContent = t('sourceReal', { label: window.EikenI18n.sourceLabelFor(ex.source.label) });
   body.appendChild(src);
   if (ex.image) { const im = document.createElement('img'); im.className = 'exam-img'; im.src = ex.image; im.alt = t('examImgAlt'); body.appendChild(im); }
   const au = document.createElement('audio'); au.controls = true; au.src = ex.audio; au.className = 'exam-audio'; if (window.EikenRate) EikenRate.applyTo(au); body.appendChild(au);
@@ -528,7 +528,7 @@ function renderListening(body) {
     const ex2 = L.exam2;
     body.appendChild(sectionTitle(t('anotherReal')));
     const src2 = document.createElement('div'); src2.className = 'source-label';
-    src2.textContent = t('sourceReal', { label: ex2.source.label });
+    src2.textContent = t('sourceReal', { label: window.EikenI18n.sourceLabelFor(ex2.source.label) });
     body.appendChild(src2);
     if (ex2.image) { const im2 = document.createElement('img'); im2.className = 'exam-img'; im2.src = ex2.image; im2.alt = t('examImgAlt'); body.appendChild(im2); }
     const au2 = document.createElement('audio'); au2.controls = true; au2.src = ex2.audio; au2.className = 'exam-audio'; if (window.EikenRate) EikenRate.applyTo(au2); body.appendChild(au2);
@@ -551,12 +551,12 @@ function renderListening(body) {
 /* Part 4 — Reading & pattern */
 function renderReading(body) {
   const L = cur.lesson, R = L.reading;
-  body.appendChild(sectionTitle(t('patternTitle', { pattern: L.pattern })));
-  const pat = document.createElement('div'); pat.className = 'pattern-banner'; pat.textContent = L.pattern; body.appendChild(pat);
+  body.appendChild(sectionTitle(t('patternTitle', { pattern: window.EikenI18n.patternFor(L.pattern) })));
+  const pat = document.createElement('div'); pat.className = 'pattern-banner'; pat.textContent = window.EikenI18n.patternFor(L.pattern); body.appendChild(pat);
   body.appendChild(playBtn(L.patternAudio, t('listenPattern')));
   if (R.source && R.source.type === 'exam-real' && R.source.labels) {
     const sl = document.createElement('div'); sl.className = 'source-label';
-    sl.textContent = t('sourceReal', { label: R.source.labels.join(' ／ ') });
+    sl.textContent = t('sourceReal', { label: R.source.labels.map(x => window.EikenI18n.sourceLabelFor(x)).join(' / ') });
     body.appendChild(sl);
   }
   if (R.text) {
@@ -568,8 +568,8 @@ function renderReading(body) {
   }
   R.questions.forEach(qq => {
     const q = document.createElement('div'); q.className = 'q-block';
-    const t = document.createElement('div'); t.className = 'q-text'; t.textContent = qq.q; q.appendChild(t);
-    mcq(q, { options: qq.options.map(o => ({ label: o })), answer: qq.answer, scoreKey: 'p4' });
+    const t = document.createElement('div'); t.className = 'q-text'; t.textContent = window.EikenI18n.contentFor(qq.q); q.appendChild(t);
+    mcq(q, { options: qq.options.map(o => ({ label: window.EikenI18n.contentFor(o) })), answer: qq.answer, scoreKey: 'p4' });
     body.appendChild(q);
   });
   if (R.ordering && R.ordering.answer && R.ordering.answer.length > 1) {
@@ -634,19 +634,19 @@ function renderWriting(body, L) {
   const wcheck = () => { if (!wstate.counted && wstate.words >= 3 && wstate.self) { wstate.counted = true; gateDone(); } };
   body.appendChild(sectionTitle(t('writingRealTitle')));
   const src = document.createElement('div'); src.className = 'source-label';
-  src.textContent = t('sourceReal', { label: W.source.label });
+  src.textContent = t('sourceReal', { label: window.EikenI18n.sourceLabelFor(W.source.label) });
   body.appendChild(src);
   const instr = document.createElement('p'); instr.className = 'lead';
   if (W.kind === 'email') {
     const from = document.createElement('div'); from.className = 'reading-text preserve'; from.textContent = W.from; body.appendChild(from);
-    instr.textContent = t('emailInstr', { words: W.words });
+    instr.textContent = t('emailInstr', { words: window.EikenI18n.wordsFor(W.words) });
   } else if (W.kind === 'summary') {
     const ps = document.createElement('div'); ps.className = 'reading-text preserve'; ps.textContent = W.passage; body.appendChild(ps);
-    instr.textContent = t('summaryInstr', { words: W.words });
+    instr.textContent = t('summaryInstr', { words: window.EikenI18n.wordsFor(W.words) });
   } else {
     const q = document.createElement('div'); q.className = 'q-text'; q.textContent = W.topic || W.question; body.appendChild(q);
     if (W.points) { const pt = document.createElement('div'); pt.className = 'source-label'; pt.textContent = t('pointsLabel', { points: W.points.join(' ／ ') }); body.appendChild(pt); }
-    instr.textContent = t(W.kind === 'essay' ? 'essayInstr' : 'opinionInstr', { words: W.words });
+    instr.textContent = t(W.kind === 'essay' ? 'essayInstr' : 'opinionInstr', { words: window.EikenI18n.wordsFor(W.words) });
   }
   body.appendChild(instr);
   const ta = document.createElement('textarea'); ta.className = 'write-area'; ta.rows = 8;
@@ -662,7 +662,7 @@ function renderWriting(body, L) {
     if (modelWrap.childNodes.length) return;
     const mt = document.createElement('div'); mt.className = 'sec-title'; mt.textContent = t('modelOfficial'); modelWrap.appendChild(mt);
     const md = document.createElement('div'); md.className = 'reading-text preserve'; md.textContent = W.model; modelWrap.appendChild(md);
-    const note = document.createElement('div'); note.className = 'source-label'; note.textContent = t('modelNoteReal', { label: W.source.label }); modelWrap.appendChild(note);
+    const note = document.createElement('div'); note.className = 'source-label'; note.textContent = t('modelNoteReal', { label: window.EikenI18n.sourceLabelFor(W.source.label) }); modelWrap.appendChild(note);
     const self = document.createElement('div'); self.className = 'self-check';
     const mk = (label, val) => { const b = document.createElement('button'); b.className = 'self-btn'; b.textContent = label;
       b.addEventListener('click', () => { cur.speakingSelf = val; $$('.self-btn', self).forEach(x => x.classList.remove('picked')); b.classList.add('picked'); wstate.self = true; wcheck(); }); return b; };
@@ -679,7 +679,7 @@ function renderSpeaking(body) {
   body.appendChild(sectionTitle(t('speakingTitle')));
   body.appendChild(playBtn(L.dialogue.audio, t('listenDialogue')));
   const dl = document.createElement('div'); dl.className = 'dialogue';
-  dl.innerHTML = L.dialogue.lines.map(l => '<div class="dline"><span class="dwho">' + l.who + '</span> ' + l.text + '</div>').join('');
+  dl.innerHTML = L.dialogue.lines.map(l => '<div class="dline"><span class="dwho">' + window.EikenI18n.contentFor(l.who) + '</span> ' + l.text + '</div>').join('');
   body.appendChild(dl);
   const self = document.createElement('div'); self.className = 'self-check';
   gateAdd();
@@ -694,7 +694,7 @@ function renderSpeaking(body) {
     const q = document.createElement('div'); q.className = 'q-block';
     if (fc.kind === 'image-word') { const im = document.createElement('img'); im.className = 'fc-img'; im.src = wordImage(fc.image); im.alt = ''; q.appendChild(im); }
     if (fc.kind === 'audio-image' || fc.kind === 'audio-text') q.appendChild(playBtn(fc.audio, t('listen')));
-    if (fc.kind === 'text') { const t = document.createElement('div'); t.className = 'q-text'; t.textContent = fc.q; q.appendChild(t); }
+    if (fc.kind === 'text') { const t = document.createElement('div'); t.className = 'q-text'; t.textContent = window.EikenI18n.contentFor(fc.q); q.appendChild(t); }
     const isImg = fc.kind === 'audio-image';
     mcq(q, { options: fc.options.map(o => isImg ? { img: wordImage(o), label: o } : { label: o }), answer: fc.answer, scoreKey: 'p5' });
     body.appendChild(q);
@@ -747,7 +747,7 @@ function finishLesson() {
 document.addEventListener('eiken-lang-changed', () => {
   document.title = t('appTitle');
   if (cur) {
-    $('#lesson-title').textContent = window.STAGE_META[cur.lesson.stage].sub + ' ' +
+    $('#lesson-title').textContent = window.EikenI18n.gradeName(cur.lesson.stage) + ' ' +
       t('lessonTitle', { num: cur.lesson.num, topic: window.EikenI18n.topicFor(cur.lesson) });
     renderPart();
   } else renderHome();
