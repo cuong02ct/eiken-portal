@@ -11,7 +11,7 @@
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
   body { margin: 0; color: var(--ink);
-    font-family: "Hiragino Maru Gothic ProN", "Yu Gothic UI", "Hiragino Sans", "Noto Sans JP", "Noto Sans KR", "Noto Sans SC", "Noto Sans Thai", "Noto Sans Devanagari", system-ui, sans-serif;
+    font-family: "Segoe UI", "Noto Sans", system-ui, -apple-system, "Hiragino Maru Gothic ProN", "Yu Gothic UI", "Hiragino Sans", "Noto Sans JP", "Noto Sans KR", "Noto Sans SC", "Noto Sans Thai", "Noto Sans Devanagari", sans-serif;
     background:
       radial-gradient(circle at 12% 8%, rgba(255,205,120,.35) 0 5px, transparent 6px),
       radial-gradient(circle at 88% 16%, rgba(190,170,255,.28) 0 4px, transparent 5px),
@@ -26,7 +26,7 @@
     background: rgba(255,253,246,.97); border: 3px solid var(--line); border-radius: 24px; padding: 8px 14px;
     box-shadow: 0 10px 26px rgba(160,105,45,.12); margin-bottom: 14px; }
   .topbar img { width: 44px; height: 44px; flex: 0 0 44px; object-fit: cover; border-radius: 14px; border: 2px solid #f3dfc5; }
-  .topbar h1 { font-size: 19px; line-height: 1.2; margin: 0 auto 0 0; letter-spacing: .02em; }
+  .topbar h1 { font-size: 19px; line-height: 1.35; margin: 0 auto 0 0; }
   .topbar nav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: flex-end; }
   .pill-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 9px 16px;
     border-radius: 999px; font-size: 14.5px; font-weight: 900; text-decoration: none; white-space: nowrap;
@@ -103,6 +103,8 @@
   .mcq { display: flex; flex-direction: column; gap: 10px; margin: 10px 0; }
   .opt-btn { background: #fff; border: 3px solid #ced4da; border-radius: 16px; padding: 12px 16px; font-size: 19px; cursor: pointer; display: flex; align-items: center; gap: 14px; text-align: left; }
   .opt-btn img { width: 84px; height: 84px; object-fit: cover; border-radius: 10px; }
+  .opt-text { display: flex; flex-direction: column; gap: 2px; }
+  .opt-sub { font-size: 15px; font-weight: 700; color: #2b6cb0; line-height: 1.45; }
   .opt-btn.correct { border-color: #51cf66; background: #ebfbee; }
   .opt-btn.wrong { border-color: #ff6b6b; background: #fff5f5; }
   .q-block { background: #fff; border-radius: 16px; padding: 12px 14px; margin: 12px 0; border: 2px solid #f1e8d2; }
@@ -388,11 +390,11 @@
     <div id="part-body"></div>
   </div>
 </div>
-<script src="data.js"></script>
-<script src="content-i18n.js?v=20261225-gloss"></script>
-<script src="i18n.js?v=20261225-gloss"></script>
+<script src="data.js?v=20261225-gloss2"></script>
+<script src="content-i18n.js?v=20261225-gloss2"></script>
+<script src="i18n.js?v=20261225-gloss2"></script>
 <script src="audio-rate.js"></script>
-<script src="app.js?v=20261225-gloss"></script>
+<script src="app.js?v=20261225-gloss2"></script>
 <script>
 window.renderLangPicker = function () {
   var menu = document.getElementById('lang-menu'); if (!menu || !window.EikenI18n) return;

@@ -8,6 +8,13 @@ const $$ = (sel, el) => Array.from((el || document).querySelectorAll(sel));
 function slugify(w) { const ov = window.SLUG_OVERRIDES || {}; if (ov[String(w)]) return ov[String(w)]; if (ov[String(w).toLowerCase()]) return ov[String(w).toLowerCase()]; return String(w).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); }
 function wordAudio(w) { return 'audio/word-' + slugify(w) + '.mp3'; }
 function wordImage(w) { return 'images/' + slugify(w) + '.jpg'; }
+/* Vocab option: English word + gloss in selected UI language (all paths) */
+let _wordObjMap = null;
+function wordOpt(c) {
+  if (!_wordObjMap) { _wordObjMap = {}; (window.LESSONS || []).forEach(L => L.words.forEach(wd => { if (!_wordObjMap[wd.w]) _wordObjMap[wd.w] = wd; })); }
+  const g = window.EikenI18n ? window.EikenI18n.glossFor(_wordObjMap[c] || { w: c }) : '';
+  return { img: wordImage(c), label: c, sub: g || '' };
+}
 
 function loadProgress() {
   let p;
@@ -300,7 +307,10 @@ function mcq(container, opts) {
     const op = opts.options[i];
     const b = document.createElement('button'); b.className = 'opt-btn';
     if (op.img) { const im = document.createElement('img'); im.src = op.img; im.alt = op.label || ''; b.appendChild(im); }
-    if (op.label) { const sp = document.createElement('span'); sp.textContent = op.label; b.appendChild(sp); }
+    if (op.label) { const sp = document.createElement('span'); sp.className='opt-text';
+      const lb=document.createElement('span'); lb.textContent=op.label; sp.appendChild(lb);
+      if (op.sub) { const sb=document.createElement('span'); sb.className='opt-sub'; sb.textContent=op.sub; sp.appendChild(sb); }
+      b.appendChild(sp); }
     b.addEventListener('click', () => {
       if (locked || answered || b.disabled) return;
       answered = true; locked = true;
@@ -369,7 +379,7 @@ function renderWarmup(body) {
       const others = allPrevWords.filter(x => x !== w);
       const d1 = others[(gidx + qi * 5 + 1) % others.length], d2 = others[(gidx + qi * 7 + 3) % others.length];
       const choices = shuffleDeterministic([w, d1, d2 === d1 ? others[(gidx + 11) % others.length] : d2], gidx * 10 + qi);
-      mcq(q, { options: choices.map(c => ({ img: wordImage(c), label: c })), answer: choices.indexOf(w), scoreKey: 'p1' });
+      mcq(q, { options: choices.map(wordOpt), answer: choices.indexOf(w), scoreKey: 'p1' });
       body.appendChild(q);
     });
   }
@@ -401,7 +411,7 @@ function renderVocab(body) {
   quizWords.forEach(w => {
     const q = document.createElement('div'); q.className = 'q-block';
     q.appendChild(playBtn(wordAudio(w), t('listen')));
-    mcq(q, { options: quizWords.map(c => ({ img: wordImage(c), label: c })), answer: quizWords.indexOf(w), scoreKey: 'p2' });
+    mcq(q, { options: quizWords.map(wordOpt), answer: quizWords.indexOf(w), scoreKey: 'p2' });
     body.appendChild(q);
   });
   renderMatchGame(body);
@@ -546,7 +556,7 @@ function renderListening(body) {
   body.appendChild(sectionTitle(t('anotherListenPic')));
   const dq = document.createElement('div'); dq.className = 'q-block';
   dq.appendChild(playBtn(L.drill.audio, t('listen')));
-  mcq(dq, { options: L.drill.choices.map(c => ({ img: wordImage(c), label: c })), answer: L.drill.choices.indexOf(L.drill.answer), scoreKey: 'p3' });
+  mcq(dq, { options: L.drill.choices.map(wordOpt), answer: L.drill.choices.indexOf(L.drill.answer), scoreKey: 'p3' });
   body.appendChild(dq);
   const note = document.createElement('div'); note.className = 'source-label sub'; note.textContent = t('drillNote'); body.appendChild(note);
   body.insertAdjacentHTML('beforeend', nextButton());
@@ -702,7 +712,7 @@ function renderSpeaking(body) {
     if (fc.kind === 'audio-image' || fc.kind === 'audio-text') q.appendChild(playBtn(fc.audio, t('listen')));
     if (fc.kind === 'text') { if (!isJapaneseText(fc.q)) q.appendChild(instrLine('fillBlankInstr')); const t = document.createElement('div'); t.className = 'q-text'; t.textContent = window.EikenI18n.contentFor(fc.q); q.appendChild(t); }
     const isImg = fc.kind === 'audio-image';
-    mcq(q, { options: fc.options.map(o => isImg ? { img: wordImage(o), label: o } : { label: o }), answer: fc.answer, scoreKey: 'p5' });
+    mcq(q, { options: fc.options.map(o => isImg ? wordOpt(o) : { label: o }), answer: fc.answer, scoreKey: 'p5' });
     body.appendChild(q);
   });
   body.insertAdjacentHTML('beforeend', nextButton(t('finishNext')));

@@ -939,7 +939,7 @@
     if (vars) Object.keys(vars).forEach(function (k) {
       s = s.split('{' + k + '}').join(String(vars[k]));
     });
-    return s;
+    return s.normalize ? s.normalize('NFC') : s;
   }
   function applyStatic(root) {
     (root || document).querySelectorAll('[data-i18n]').forEach(function (el) {
@@ -972,10 +972,12 @@
   function glossFor(wd) {
     if (!wd) return '';
     var g = (window.GLOSS_I18N || {})[wd.w];
-    if (current === 'ja') return wd.jp || (g && g[7]) || '';
-    if (wd[current]) return wd[current];
-    if (g && g[GLOSS_LANG_IDX[current]]) return g[GLOSS_LANG_IDX[current]];
-    return wd.jp || '';
+    var out = '';
+    if (current === 'ja') out = wd.jp || (g && g[7]) || '';
+    else if (wd[current]) out = wd[current];
+    else if (g && g[GLOSS_LANG_IDX[current]]) out = g[GLOSS_LANG_IDX[current]];
+    else out = wd.jp || '';
+    return out.normalize ? out.normalize('NFC') : out;
   }
   /* Lesson topic: Japanese topic only in Japanese UI; other languages
      show the English topic (already in data) instead of Japanese text. */
